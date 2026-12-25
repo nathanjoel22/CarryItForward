@@ -13,6 +13,6 @@ The site: https://nathanjoel22.github.io/CarryItForward/
 
 ## Accounts
 
-With `config.js` filled in, people sign up with an email and a password, and their budget follows them to any device. "Forgot password?" emails a link that opens the site and asks for a new password. That email is sent by the Supabase project, which needs a mailbox to send from (Authentication > Emails > SMTP Settings).
+With `config.js` filled in, the site opens on a sign-in page. People sign up with an email and a password, start from an empty budget, and their budget follows them to any device. Someone who has signed in on a device goes straight to their budget there until they sign out. "Forgot password?" emails a link that opens the site and asks for a new password. That email is sent by the Supabase project, which needs a mailbox to send from (Authentication > Emails > SMTP Settings).
 
 Never put a Supabase secret key in this repository. Everything here is public.

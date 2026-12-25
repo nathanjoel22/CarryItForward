@@ -7,7 +7,7 @@
 <meta name="description" content="A simple monthly household budget. Set an amount for each category, enter receipts and income, and see what is left. Closing a month carries leftover money forward.">
 <meta property="og:title" content="Carry It Forward">
 <meta property="og:description" content="A simple monthly household budget that carries what is left forward.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#E9F0E4">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFEF9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101713">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2540'/%3E%3Cpath d='M8 12h13m-5-5 5 5-5 5' fill='none' stroke='%23F7FAF3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 23h16' stroke='%238EAEFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root{/* A ruled ledger page: green-tinted paper, blue-black ink, light-blue rules that ink in as money is spent, red ink for anything in the red. One column on a phone; ledger left and side notes right on a wide screen. */
---paper:#E9F0E4;--sheet:#F7FAF3;--slip:#FFFEF9;--rule:#C7D6C0;--rule-2:#9FB799;--fill:#DFE9D9;--ink:#1B2540;--ink-2:#55617B;--on-ink:#F7FAF3;--pen:#2646A3;--pen-wash:#D3DCF1;--red:#B42318;--red-wash:#F3D6D1;
+--paper:#E9F0E4;--sheet:#F7FAF3;--slip:#FFFEF9;--door:#FFFEF9;--rule:#C7D6C0;--rule-2:#9FB799;--fill:#DFE9D9;--ink:#1B2540;--ink-2:#55617B;--on-ink:#F7FAF3;--pen:#2646A3;--pen-wash:#D3DCF1;--red:#B42318;--red-wash:#F3D6D1;
 --display:"Besley",Rockwell,"Roboto Slab",Georgia,serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--door:#101713;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--door:#101713;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
@@ -30,10 +30,14 @@ h1,h2,h3{text-wrap:balance}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:2px solid var(--pen);outline-offset:2px}
 [hidden]{display:none!important}
+/* until the page knows who is here, and on the sign-in page, nothing of the budget shows */
+body.pre,body.at-door{background:var(--door)}
+body.pre .top,body.pre .tabs,body.pre main,body.at-door .top,body.at-door .tabs,body.at-door main{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="pre">
+<script>if(window.claude&&typeof window.claude.use==="function")document.body.className=""</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-budget" viewBox="0 0 20 20"><rect x="3.5" y="3" width="13" height="14" rx="1"/><path d="M6.5 7h7M6.5 10h7M6.5 13h4"/></symbol>
@@ -44,6 +48,39 @@ h1,h2,h3{text-wrap:balance}
 <symbol id="i-left" viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></symbol>
 <symbol id="i-right" viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5"/></symbol>
 </defs></svg>
+
+<style>
+.door{display:none;justify-content:center;min-height:100vh;min-height:100dvh;padding:max(48px,14vh) 24px 48px}
+body.pre .door,body.at-door .door{display:flex}
+body.pre .door-box{display:none}
+.door-in{width:100%;max-width:348px}
+.door h1{margin:0 0 32px;font:600 clamp(26px,8.4vw,30px)/1.1 var(--display);letter-spacing:-.015em;text-align:center}
+.door-box{padding:22px 20px 16px;border:1px solid var(--rule-2);border-radius:3px}
+.door h2{margin:0 0 16px;font:600 18px/1.2 var(--display)}
+.door p{margin:0 0 14px;font-size:14.5px}
+.door .f{margin-bottom:16px}
+.door .err{margin-bottom:14px}
+.door .btn.primary{width:100%;min-height:46px;margin:4px 0 0;font-size:16px}
+.door .swap{justify-content:space-between;gap:2px 16px;margin:10px 0 0}
+.door .swap .linkbtn{padding-left:0;padding-right:0}
+.door .fine{margin:14px 0 0}
+.door-more{margin:18px 0 0;color:var(--ink-2);font-size:14px;text-align:center}
+.door-more p{margin:0 0 6px}
+</style>
+<div class="door" id="door" role="main">
+  <div class="door-in">
+    <h1>Carry It Forward</h1>
+    <div class="door-box" id="door-box"></div>
+    <div class="door-more" id="door-note" hidden>
+      <p>Sign-in isn't loading. Check your connection.</p>
+      <button type="button" class="btn small" data-act="acct-retry">Try again</button>
+    </div>
+    <div class="door-more" id="door-here" hidden>
+      <p>This browser has a budget saved in it.</p>
+      <button type="button" class="linkbtn" data-act="door-here">Open it without signing in</button>
+    </div>
+  </div>
+</div>
 
 <style>
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:36px;padding:0 max(16px,calc((100% - 1072px)/2));background:var(--paper);border-bottom:1px solid var(--rule);font-size:14px}
@@ -372,7 +409,7 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
       <h2>Your account</h2>
       <p>Your budget is saved to your account, so it opens on your phone, your laptop or any computer once you sign in. A change made on one device shows up on the others within a minute, or as soon as you come back to the page.</p>
       <p>Two people can keep one budget by signing in to the same account. If both add receipts at the same moment, both are kept.</p>
-      <p>Forgot your password? Choose Sign in, then “Forgot password?”. A link is sent to your email. It opens this site and asks you for a new password.</p>
+      <p>Forgot your password? On the sign-in page, choose “Forgot password?”. A link is sent to your email. It opens this site and asks you for a new password.</p>
       <p>Other people with accounts here can't see your budget. Whoever runs this site looks after its database and is able to open it.</p>
     </div>
   </div></div>
@@ -881,6 +918,7 @@ const Core = (() => {
   const today = () => C.dateStr(new Date());
   const thisMonth = () => today().slice(0, 7);
   const inRuntime = !!(window.claude && typeof window.claude.use === "function");
+  if (inRuntime) document.body.classList.remove("pre");
   const VIEWS = ["budget", "receipt", "income", "receipts", "setup", "help"];
   /* Opened from a link in an email (a password reset or a confirmation)? Take what the link carries out of the address
      straight away, before anything else looks at the address or it lingers in the browser's history. */
@@ -1409,7 +1447,7 @@ const Core = (() => {
   const blankReceipt = (date) => ({ id: "", m0: "", date: date || today(), store: "", amt: "", cat: "", split: false, lines: [{ cat: "", amt: "" }, { cat: "", amt: "" }], refund: false, memo: "" });
   const blankIncome = (date) => ({ id: "", m0: "", date: date || today(), src: "", amt: "", memo: "" });
   const S = {
-    mode: "boot",      /* boot | wait (looking in the account) | stuck (can't reach it) | sample | mine */
+    mode: "boot",      /* boot | wait (looking in the account) | stuck (can't reach it) | door (the sign-in page) | sample | mine */
     gate: null,        /* with the sample: "checking" (still looking for a saved budget) or "start" */
     slow: false,
     busy: "",          /* set while everything is being erased, restored or moved */
@@ -1419,6 +1457,7 @@ const Core = (() => {
     localExtra: false, /* the account holds the budget and this browser has another one */
     lost: false,
     acct: null,        /* on a site with accounts: who is signed in, and whether sign-in could load */
+    door: null,        /* what the sign-in page is showing */
     stuck: "",         /* why the account couldn't be opened */
     site: "",          /* what is wrong with this site's account settings, if anything */
     /* ui is what survives a reload of the page: which view, which month, and anything half typed */
@@ -1430,6 +1469,7 @@ const Core = (() => {
   function start(saved) {
     if (started) return;
     started = true;
+    document.body.classList.remove("pre");
     if (saved && typeof saved === "object") {
       if (VIEWS.includes(saved.view)) S.ui.view = saved.view;
       if (C.isMonth(saved.m)) { S.ui.m = saved.m; S.ui.sampleMonth = !!saved.sampleMonth; }
@@ -1454,7 +1494,7 @@ const Core = (() => {
     const hint = Local.flag("hint");
     const here = !!Local.read("book");
     if (!inRuntime) {
-      if (Site) { bootAccount(hint, here); return; }
+      if (Site) { bootAccount(); return; }
       S.target = Local;
       if (here) adopt(Local); else showSample("start");
       return;
@@ -1540,8 +1580,27 @@ const Core = (() => {
     emit();
     try { await openDoc("book"); } catch (e) { if (Data.store === store) { S.mode = "stuck"; emit(); } return; }
     if (Data.store !== store) return;
-    if (!Data.book) showSample("start");
+    if (!Data.book) noBook("new");
     emit();
+  }
+  /* There is no budget to show. On a site with accounts, someone signed in gets an empty one of their own to build on,
+     and anyone else gets the sign-in page. Without accounts, the sample is shown with the offer to start. */
+  let goneAt = [];
+  function noBook(why) {
+    const a = S.acct;
+    if (!a) { showSample("start"); return; }
+    if (!a.user || !S.cloud) { showDoor("in"); return; }
+    if (why === "gone") {
+      /* a database that keeps saying the budget is gone and then refuses a new one is not asked over and over */
+      const now = Date.now();
+      goneAt = goneAt.filter((t) => now - t < 60000);
+      goneAt.push(now);
+      if (goneAt.length > 3) { useStore(makeMemStore({}), false); S.stuck = "unavailable"; S.mode = "stuck"; emit(); return; }
+    }
+    S.target = S.cloud;
+    beginMine(C.emptyBook(Date.now()), []);
+    if (why === "new") { nav("setup"); toast("Your budget is ready. Add your first group."); }
+    else if (why === "gone") { nav("budget"); toast("This budget was erased on another device."); }
   }
   /* Start writing a new budget (a fresh one, or one read from a backup) to the target store. */
   function beginMine(book, months, replace) {
@@ -1593,7 +1652,7 @@ const Core = (() => {
     S.target = store;
     S.offerMove = false;
     S.busy = "";
-    showSample("start");
+    noBook("wiped");
   }
   function keepOnThisDevice() {
     const book = Data.book;
@@ -1768,12 +1827,19 @@ const Core = (() => {
     return libWait;
   }
 
-  function bootAccount(hint, here) {
-    S.acct = { user: null, down: false, ready: false, note: "", pass: "", fresh: false };
-    if (hint === "cloud") S.mode = "wait";
-    else if (here) adopt(Local);
-    else showSample("checking");
-    connectAccount();
+  function bootAccount() {
+    S.acct = { user: null, down: false, ready: false, note: "", pass: "", conn: null };
+    /* someone who signed in on this device and hasn't signed out goes straight to their budget; anyone else gets the sign-in page */
+    let kept = false;
+    try { kept = !!localStorage.getItem(KEY + "auth"); } catch (e) {}
+    if (kept || (Link && Link.kind === "session")) S.mode = "wait"; else showDoor("in");
+    connect();
+  }
+  /* One look at a time. */
+  function connect() {
+    const a = S.acct;
+    if (!a.conn) a.conn = connectAccount().finally(() => { a.conn = null; });
+    return a.conn;
   }
   /* Load the sign-in service, follow an emailed link if the page was opened from one, and see who is signed in. */
   async function connectAccount() {
@@ -1799,7 +1865,7 @@ const Core = (() => {
     S.slow = false;
     if (failed) {
       a.down = true;
-      if (S.mode === "wait") { S.stuck = "unavailable"; S.mode = "stuck"; } else if (S.mode === "sample") S.gate = "start";
+      if (S.mode === "wait") { S.stuck = "unavailable"; S.mode = "stuck"; }
       a.ready = true;
       emit();
       return;
@@ -1817,6 +1883,7 @@ const Core = (() => {
     if (uid === (a.user ? a.user.id : null)) return;
     if (uid) enterAccount(session.user); else leaveAccount("You've been signed out.");
   }
+  /* Open the signed-in person's budget. Answers true when there wasn't one yet and an empty one was begun. */
   async function enterAccount(user) {
     if (S.cloud && S.cloud.stop) S.cloud.stop();
     const store = makeAccountStore(sb, user.id);
@@ -1830,22 +1897,24 @@ const Core = (() => {
     let found = null;
     let failed = null;
     try { found = await store.probe("book"); } catch (e) { failed = e || new Error("failed"); }
-    if (S.cloud !== store) return;
-    if (failed) { S.stuck = failed.code || "unavailable"; S.mode = "stuck"; emit(); return; }
+    if (S.cloud !== store) return false;
+    if (failed) { S.stuck = failed.code || "unavailable"; S.mode = "stuck"; emit(); return false; }
     const here = !!Local.read("book");
+    let began = false;
     if (found) { S.localExtra = here; Local.flag("hint", "cloud"); await adopt(store); }
     else if (S.mode === "mine" && Data.store.kind === "local") S.offerMove = true;
     else if (here) { S.offerMove = true; await adopt(Local); }
-    else { S.target = store; if (S.mode === "sample") S.gate = "start"; else showSample("start"); }
+    else { noBook("new"); began = true; }
     emit();
+    return began;
   }
   function signedOut() {
     S.acct.user = null;
     S.cloud = null;
-    if (S.mode === "wait" || S.mode === "stuck") { Local.flag("hint", null); if (Local.read("book")) adopt(Local); else showSample("start"); }
-    else if (S.mode === "sample") S.gate = "start";
+    if (S.mode === "wait" || S.mode === "stuck") { Local.flag("hint", null); showDoor("in"); }
   }
-  function leaveAccount(note) {
+  /* keep: an email to leave in the sign-in box, for someone who is about to sign in again */
+  function leaveAccount(note, keep) {
     if (S.cloud && S.cloud.stop) S.cloud.stop();
     S.cloud = null;
     S.acct.user = null;
@@ -1856,8 +1925,8 @@ const Core = (() => {
     S.busy = "";
     Local.flag("hint", null);
     shut();
-    if (Local.read("book")) adopt(Local); else showSample("start");
-    if (S.ui.view === "receipt" || S.ui.view === "income" || S.ui.view === "receipts") nav("budget");
+    showDoor("in", keep, !!keep);
+    if (S.ui.view !== "budget") nav("budget");
     if (note) toast(note);
     emit();
   }
@@ -1871,21 +1940,6 @@ const Core = (() => {
     leaveAccount("Signed out.");
   }
 
-  /* Signed in with nothing saved yet: whenever the page comes back into view, look again in case the budget was started on another device. */
-  let peeking = false;
-  async function peek() {
-    const store = S.cloud;
-    if (peeking || !S.acct || !S.acct.user || !store || !store.cas || S.mode !== "sample" || S.gate !== "start" || S.busy || dlg.open || document.hidden) return;
-    peeking = true;
-    let found = null;
-    try { found = await store.probe("book"); } catch (e) {}
-    peeking = false;
-    if (!found || S.cloud !== store || S.mode !== "sample" || dlg.open) return;
-    Local.flag("hint", "cloud");
-    await adopt(store);
-    toast("Your budget was started on another device. It's showing here now.");
-  }
-
   /* A link from an email that already carries a sign-in is used here. One that still has to be checked waits for a button. */
   async function openLink() {
     const l = Link;
@@ -1895,7 +1949,7 @@ const Core = (() => {
     const res = await sb.auth.setSession({ access_token: l.at, refresh_token: l.rt });
     const user = res.data && res.data.session ? res.data.session.user : null;
     if (res.error || !user) { S.acct.note = "link"; return null; }
-    if (l.type === "recovery") S.acct.pass = "reset"; else S.acct.fresh = true;
+    if (l.type === "recovery") S.acct.pass = "reset";
     return user;
   }
   function afterLink() {
@@ -1903,7 +1957,6 @@ const Core = (() => {
     if (a.note) { a.note = ""; openAuth("expired"); }
     else if (a.pass) { a.pass = ""; openPassword("reset"); }
     else if (Link && Link.kind === "hash") { if (Link.type === "recovery") openPassword("hash"); else openConfirm(); }
-    else if (a.fresh) { a.fresh = false; if (a.user && S.mode === "sample" && S.gate === "start") openStart(); }
   }
 
   function authText(error) {
@@ -1954,10 +2007,63 @@ const Core = (() => {
     });
     return { input, row: el("div", { class: "pw" }, input, show) };
   }
-  /* mode: "in" sign in, "up" create an account, "forgot" ask for a reset link; "sent", "confirm" and "expired" are the notes that follow */
+  /* The sign-in page: on a site with accounts, the whole page until someone is signed in. */
+  function showDoor(mode, keep, focus) {
+    useStore(makeMemStore({ book: C.emptyBook(0) }), true);
+    openDoc("book");
+    S.mode = "door";
+    S.gate = null;
+    S.target = null;
+    S.door = { mode: mode || "in", keep: keep || "", focus: !!focus, here: !!Local.read("book"), drawn: false };
+    /* whoever was here before leaves nothing behind in the page: every screen is drawn again, empty, behind the sign-in page */
+    S.ui.fq = "";
+    if (!C.isMonth(S.ui.m)) S.ui.m = thisMonth();
+    resetDrafts();
+    for (const v of VIEWS) { try { RENDER[v](); } catch (e) { console.error("redraw", v, e); } }
+    emit();
+  }
+  function renderDoor() {
+    const d = S.door;
+    if (!d.drawn) { d.drawn = true; authInto("door", d.mode, d.keep, d.focus); }
+    $("door-note").hidden = !(S.acct && S.acct.down);
+    $("door-here").hidden = !d.here;
+  }
+  /* The sign-in service, ready to use: waits for the look at who is signed in, and tries once more if that could not be done. */
+  async function online() {
+    const a = S.acct;
+    if (a.conn) await a.conn;
+    if (sb && !a.down) return true;
+    await connect();
+    return !!sb && !a.down;
+  }
+  /* mode: "in" sign in, "up" create an account, "forgot" ask for a reset link; "sent", "confirm" and "expired" are the notes that follow.
+     On the sign-in page the form is part of the page; anywhere else it opens as a sheet over what is showing. */
   function openAuth(mode, keep) {
     if (!S.acct) return;
-    if (!sb) { toast("Sign-in isn't loading. Check your connection, then try again."); return; }
+    if (S.mode === "door") {
+      shut();
+      S.door = { mode, keep: keep || "", focus: true, here: S.door.here, drawn: false };
+      emit();
+      return;
+    }
+    authInto("sheet", mode, keep, true);
+  }
+  function authInto(where, mode, keep, focus) {
+    const door = where === "door";
+    let view = null;
+    const present = (title, body, actions) => {
+      if (door) {
+        const stamp = S.door;
+        const head = el("h2", { id: "door-title", tabindex: "-1" }, title);
+        const box = $("door-box");
+        box.replaceChildren();
+        add(box, [head, body, actions]);
+        view = { live: () => S.mode === "door" && S.door === stamp, close() {}, head };
+      } else {
+        const token = openDialog({ title, body, actions });
+        view = { live: () => dlg._token === token, close: shut, head: null };
+      }
+    };
     if (mode === "sent" || mode === "confirm" || mode === "expired") {
       const body = mode === "sent"
         ? [el("p", null, "If ", el("b", null, keep), " has an account here, a link to reset its password is on its way. It can take a minute or two, and it may land in spam."), el("p", null, "Open the link on any device. It brings you back here to choose a new password.")]
@@ -1965,7 +2071,9 @@ const Core = (() => {
           ? [el("p", null, "A confirmation link is on its way to ", el("b", null, keep), ". Open it to finish creating your account. It can take a minute or two, and it may land in spam.")]
           : [el("p", null, "That link didn't work. Links in this site's emails work once, and stop working after a while."), el("p", null, "If you were resetting your password, send yourself a new link.")];
       const more = mode === "confirm" ? null : el("button", { type: "button", class: "btn primary", onclick: () => openAuth("forgot", keep) }, mode === "sent" ? "Send it again" : "Send a new link");
-      openDialog({ title: mode === "expired" ? "That link has expired" : "Check your email", body, actions: [more, cancelBtn("Close")] });
+      const back = door ? el("div", { class: "swap" }, el("button", { type: "button", class: "linkbtn", onclick: () => openAuth("in", keep) }, "Back to sign in")) : cancelBtn("Close");
+      present(mode === "expired" ? "That link has expired" : "Check your email", body, [more, back]);
+      if (door && focus) view.head.focus();
       return;
     }
     const email = el("input", { id: "au-email", type: "email", inputmode: "email", autocomplete: mode === "forgot" ? "email" : "username", autocapitalize: "none", spellcheck: "false", maxlength: "254", value: keep || "" });
@@ -1980,9 +2088,9 @@ const Core = (() => {
       el("div", { class: "f" }, el("label", { for: "au-email" }, "Email"), email),
       pw ? el("div", { class: "f" }, el("label", { for: "au-pass" }, mode === "up" ? "Password (8 characters or more)" : "Password"), pw.row) : null,
       err,
+      door ? go : null,
       el("div", { class: "swap" }, mode === "in" ? [swap("forgot", "Forgot password?"), swap("up", "Create an account")] : swap("in", mode === "up" ? "I already have an account" : "Back to sign in")),
       mode === "up" ? el("p", { class: "fine" }, "Your budget is kept in this site's database. Other people with accounts here can't see it. Whoever runs the site looks after the database and is able to open it.") : null);
-    let token = null;
     form.addEventListener("input", () => { err.hidden = true; });
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -1994,23 +2102,28 @@ const Core = (() => {
       if (mode === "in" && !word) return fail(err, "Enter your password.", pw.input);
       go.disabled = true;
       go.textContent = "One moment\u2026";
+      const ready = await online();
+      if (!view.live()) return; /* the form has gone: someone was already signed in, or it was closed */
       let res;
-      ownAuth++;
-      try {
-        if (mode === "in") res = await sb.auth.signInWithPassword({ email: addr, password: word });
-        else if (mode === "up") res = await sb.auth.signUp({ email: addr, password: word, options: { emailRedirectTo: siteHere() } });
-        else res = await sb.auth.resetPasswordForEmail(addr, { redirectTo: siteHere() });
-      } catch (e) { res = { error: e || new Error("failed") }; }
-      ownAuth--;
+      if (!ready) res = { error: { name: "AuthRetryableFetchError", status: 0 } };
+      else {
+        ownAuth++;
+        try {
+          if (mode === "in") res = await sb.auth.signInWithPassword({ email: addr, password: word });
+          else if (mode === "up") res = await sb.auth.signUp({ email: addr, password: word, options: { emailRedirectTo: siteHere() } });
+          else res = await sb.auth.resetPasswordForEmail(addr, { redirectTo: siteHere() });
+        } catch (e) { res = { error: e || new Error("failed") }; }
+        ownAuth--;
+      }
       const session = res.data && res.data.session;
       const user = res.data && res.data.user;
       if (session && session.user) {
-        if (dlg._token === token) shut();
-        await enterAccount(session.user);
-        if (mode === "up" && S.mode === "sample" && S.gate === "start") openStart(); else if (mode === "in") toast("Signed in.");
+        if (view.live()) view.close();
+        const began = await enterAccount(session.user);
+        if (mode === "in" && !began && S.mode === "mine") toast("Signed in.");
         return;
       }
-      if (dlg._token !== token) return;
+      if (!view.live()) return;
       go.disabled = false;
       go.textContent = label;
       if (res.error) return fail(err, authText(res.error), mode === "forgot" ? email : pw.input);
@@ -2019,8 +2132,8 @@ const Core = (() => {
       if (mode === "up" && user) { openAuth("confirm", addr); return; }
       return fail(err, authText(null), email);
     });
-    token = openDialog({ title: mode === "up" ? "Create your account" : mode === "in" ? "Sign in" : "Reset your password", body: form, actions: [go, cancelBtn()] });
-    (keep && pw ? pw.input : email).focus();
+    present(mode === "up" ? "Create your account" : mode === "in" ? "Sign in" : "Reset your password", form, door ? null : [go, cancelBtn()]);
+    if (focus) (keep && pw ? pw.input : email).focus();
   }
   /* why: "reset" came in signed in from an emailed link; "hash" came from a link that is checked when the form is sent; "change" was chosen in Set up */
   function openPassword(why) {
@@ -2088,7 +2201,6 @@ const Core = (() => {
       if (!user) { openAuth("expired"); return; }
       shut();
       await enterAccount(user);
-      if (S.mode === "sample" && S.gate === "start") openStart();
     });
     openDialog({ title: "Finish signing in", body: [el("p", null, "Press Continue to confirm your email and open your account."), err], actions: [go, cancelBtn()] });
   }
@@ -2118,8 +2230,19 @@ const Core = (() => {
     if (S.mode === "boot" || S.mode === "wait" || (S.mode === "mine" && !Data.bookLoaded)) return ["Opening your budget\u2026", S.slow || (Data.entries.get("book") || {}).slow ? "Still connecting to " + acctName() + ". This can take a moment on a slow connection." : "", ""];
     return null;
   }
+  let atDoor = null;
   function render() {
-    if (S.mode === "mine" && Data.bookLoaded && !Data.book) showSample("start");
+    if (S.mode === "mine" && Data.bookLoaded && !Data.book) noBook("gone");
+    const door = S.mode === "door";
+    if (door !== atDoor) {
+      atDoor = door;
+      document.body.classList.toggle("at-door", door);
+      const tint = document.querySelector('meta[name="theme-color"][media*="light"]');
+      if (tint) tint.content = door ? "#FFFEF9" : "#E9F0E4";
+      if (door) window.scrollTo(0, 0);
+      else { S.door = null; $("door-box").replaceChildren(); } /* nothing typed into the sign-in box is kept */
+    }
+    if (door) { renderDoor(); return; }
     const gate = gateText();
     $("gate").hidden = !gate;
     if (gate) {
@@ -2166,10 +2289,9 @@ const Core = (() => {
     if (gated) key = "";
     else if (S.site) { key = "site-" + S.site; build = () => el("p", null, SITE_NOTES[S.site]); }
     else if (S.lost) { key = "lost"; build = () => el("p", null, "This page lost its connection to your saved budget. Reload it before changing anything else."); }
-    else if (acct && acct.down) { key = "down-" + S.mode; build = () => [el("p", null, S.mode === "sample" ? el("b", null, "Sample numbers. ") : null, "Sign-in isn't loading, so budgets saved to an account can't be opened right now. Check your connection."), btn("acct-retry", "Try again", true)]; }
+    else if (acct && acct.down) { key = "down-" + S.mode; build = () => [el("p", null, "Sign-in isn't loading, so budgets saved to an account can't be opened right now. Check your connection."), btn("acct-retry", "Try again", true)]; }
     else if (S.mode === "sample") {
       if (S.gate === "checking") { key = "checking"; build = () => el("p", null, el("b", null, "Sample numbers."), " Looking for a budget you've already saved\u2026"); }
-      else if (out) { key = "join"; build = () => [el("p", null, el("b", null, "Sample numbers."), " Create an account to start your own budget. It follows you to your phone, your laptop or any computer."), join()]; }
       else { key = "start"; build = () => [el("p", null, el("b", null, "Sample numbers."), " Look around and try things. Nothing here is saved."), btn("start", "Start my budget", true)]; }
     } else if (S.mode === "mine" && Data.book && Data.store.kind === "local") {
       if (out) { key = "join-here"; build = () => [el("p", null, "This budget is saved in this browser only. Sign in or create an account to keep it on all your devices."), join()]; }
@@ -2810,11 +2932,10 @@ const Core = (() => {
   /* ----- starting, backing up, restoring, starting over ----- */
   function openStart() {
     if (S.mode !== "sample" || S.gate !== "start") return;
-    if (S.acct && !S.acct.user) { openAuth("up"); return; }
     const cloud = S.target && S.target.kind === "cloud";
     const choice = (title, text, fn) => el("button", { type: "button", class: "choice", onclick: fn }, el("b", null, title), el("span", null, text));
     openDialog({ title: "Start my budget", body: [
-      el("p", null, cloud ? (S.acct ? "Your budget will be saved to your account, so it opens on any device where you sign in." : "Your budget will be saved to your Claude account, private to you.") : "Your budget will be saved in this browser, on this device. Nobody else can open it."),
+      el("p", null, cloud ? "Your budget will be saved to your Claude account, private to you." : "Your budget will be saved in this browser, on this device. Nobody else can open it."),
       choice("Begin with common household categories", "Home, car, bills, food and so on. Rename, remove or add to them as you like.", () => { beginMine(C.starter(Date.now(), false, C.newId), []); shut(); nav("setup"); toast("Your budget is ready. Give each category a monthly amount."); }),
       choice("Begin with an empty list", "Build your own groups and categories from nothing.", () => { beginMine(C.emptyBook(Date.now()), []); shut(); nav("setup"); toast("Your budget is ready. Add your first group."); }),
       choice("Restore from a backup", "Bring in a budget you saved from this page before.", openRestore),
@@ -2984,16 +3105,17 @@ const Core = (() => {
       if (S.acct.user && !S.acct.down) { enterAccount(S.acct.user); return; }
       if (S.mode === "stuck") S.mode = "wait";
       emit();
-      connectAccount();
+      connect();
     },
     async "acct-again"() {
       if (!S.acct || !sb) return;
+      const who = S.acct.user ? S.acct.user.email : "";
       ownAuth++;
       try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
       ownAuth--;
-      leaveAccount("");
-      openAuth("in");
+      leaveAccount("", who);
     },
+    "door-here"() { if (S.mode === "door" && Local.read("book")) adopt(Local); },
     async "extra-delete"() {
       if (!(await ask({ title: "Delete the budget in this browser?", text: "This removes the separate budget saved in this browser. The one in " + acctName() + " isn't touched.", yes: "Delete it", danger: true }))) return;
       for (const x of Local.all()) Local.remove(x.id);
@@ -3058,7 +3180,12 @@ const Core = (() => {
       const next = all[all.indexOf(ev.target) + 1];
       if (next) next.focus(); else ev.target.blur();
     });
-    dlg.addEventListener("close", () => { const f = dlg._onClose; dlg._onClose = null; if (f) f(); });
+    dlg.addEventListener("close", () => {
+      if (!dlg.open) { dlg._token = null; $("dlg-body").replaceChildren(); $("dlg-foot").replaceChildren(); }
+      const f = dlg._onClose;
+      dlg._onClose = null;
+      if (f) f();
+    });
     dlg.addEventListener("click", (ev) => { if (ev.target === dlg) shut(); });
     dlg.addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter" || ev.target.tagName !== "INPUT" || ev.target.type === "file") return;
@@ -3068,8 +3195,7 @@ const Core = (() => {
     document.addEventListener("pointerover", (ev) => { const t = ev.pointerType === "mouse" && ev.target.closest && ev.target.closest(".bar"); if (t) showTip(t, ev.clientX); else if (ev.pointerType === "mouse") hideTip(); });
     document.addEventListener("focusin", (ev) => { const t = ev.target.closest && ev.target.closest(".bar"); if (t && t.matches(":focus-visible")) showTip(t); else hideTip(); });
     window.addEventListener("scroll", hideTip, { passive: true });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { emit(); peek(); } });
-    window.addEventListener("focus", peek);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) emit(); });
   }
 
   /* A new version of this page reloads it for whoever has it open. Hand back the view, the month and anything half typed. */
