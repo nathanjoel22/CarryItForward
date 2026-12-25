@@ -12,6 +12,6 @@
 
    Never put a Secret key (sb_secret_...) here. This file is public, and a secret key opens the whole database. */
 window.CARRY_IT_FORWARD = {
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://ikhxqipkvsnbrmwmihql.supabase.co",
+  supabaseKey: "sb_publishable_GrW-AJof_QvPr_jmy6rm9A_cJP1E11n"
 };
