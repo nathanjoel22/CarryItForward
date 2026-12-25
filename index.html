@@ -1,0 +1,3056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carry It Forward budget</title>
+<meta name="claude:search" content="Carry It Forward is a simple monthly household budget. You set an amount for each category, enter receipts and income, and see what is left; closing a month carries leftover money forward into each category's running balance. It looks like a ruled ledger page with a receipt-slip entry form. Other names: envelope budget, expense tracker, spending ledger, sinking funds.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{/* A ruled ledger page: green-tinted paper, blue-black ink, light-blue rules that ink in as money is spent, red ink for anything in the red. One column on a phone; ledger left and side notes right on a wide screen. */
+--paper:#E9F0E4;--sheet:#F7FAF3;--slip:#FFFEF9;--rule:#C7D6C0;--rule-2:#9FB799;--fill:#DFE9D9;--ink:#1B2540;--ink-2:#55617B;--on-ink:#F7FAF3;--pen:#2646A3;--pen-wash:#D3DCF1;--red:#B42318;--red-wash:#F3D6D1;
+--display:"Besley",Rockwell,"Roboto Slab",Georgia,serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--red)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-budget" viewBox="0 0 20 20"><rect x="3.5" y="3" width="13" height="14" rx="1"/><path d="M6.5 7h7M6.5 10h7M6.5 13h4"/></symbol>
+<symbol id="i-list" viewBox="0 0 20 20"><path d="M5 2.5h10v15l-2-1.3-1.5 1.3-1.5-1.3-1.5 1.3-1.5-1.3-2 1.3z"/><path d="M7.5 6.5h5M7.5 9.5h5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
+<symbol id="i-in" viewBox="0 0 20 20"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M4 15.5h12"/></symbol>
+<symbol id="i-setup" viewBox="0 0 20 20"><path d="M4 6h7M16 6h0M4 14h0M9 14h7"/><circle cx="13.5" cy="6" r="1.7"/><circle cx="6.5" cy="14" r="1.7"/></symbol>
+<symbol id="i-left" viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></symbol>
+<symbol id="i-right" viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5"/></symbol>
+</defs></svg>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:36px;padding:0 max(16px,calc((100% - 1072px)/2));background:var(--paper);border-bottom:1px solid var(--rule);font-size:14px}
+.mark{font:600 16px/1 var(--display);letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.links{display:none;gap:2px;margin-left:10px}
+.links a{display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:3px;color:var(--ink-2);font-weight:500;text-decoration:none}
+.links a:hover{background:var(--fill);color:var(--ink)}
+.links a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--pen)}
+.state{display:inline-flex;align-items:center;gap:6px;height:28px;margin-left:auto;padding:0 4px;color:var(--ink-2);font-size:13px;text-decoration:none;white-space:nowrap}
+.state::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pen)}
+.state.busy::before,.state.none::before{background:none;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.state.bad{color:var(--red)}
+.state.bad::before{background:var(--red)}
+@media (max-width:359px){.state{gap:0;font-size:0}}
+claude-share{--claude-color:var(--ink);--claude-background:transparent;--claude-height:28px;--claude-radius:3px;--claude-font-family:var(--body)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-top:1px solid var(--rule-2)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;color:var(--ink-2);font-size:11.5px;font-weight:500;text-decoration:none}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 2px 0 var(--pen)}
+.tabs .add svg{width:26px;height:26px;padding:4px;border-radius:50%;background:var(--ink);color:var(--on-ink);stroke-width:2.2}
+main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
+@media (min-width:900px){.links{display:flex}.tabs{display:none}main{padding:20px 24px 56px}}
+</style>
+<header class="top">
+  <a class="mark" href="#budget">Carry It Forward</a>
+  <nav class="links" aria-label="Sections">
+    <a href="#budget" data-nav="budget">Budget</a>
+    <a href="#receipt" data-nav="receipt">Add receipt</a>
+    <a href="#income" data-nav="income">Income</a>
+    <a href="#receipts" data-nav="receipts">Receipts</a>
+    <a href="#setup" data-nav="setup">Set up</a>
+    <a href="#help" data-nav="help">How it works</a>
+  </nav>
+  <a class="state" id="state" href="#setup" hidden></a>
+  <claude-share></claude-share>
+</header>
+
+<main id="main">
+
+<style>
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:10px 12px;border:1px dashed var(--ink-2);background:var(--sheet);font-size:14px}
+.banner p{flex:1 1 220px;margin:0}
+.banner b{font-weight:600}
+.gate{padding:40px 2px;max-width:46ch}
+.gate h1{margin:0 0 8px;font:600 22px/1.2 var(--display)}
+.gate p{margin:0 0 14px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--ink);border-radius:3px;background:transparent;color:var(--ink);font-size:14.5px;font-weight:500;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--fill)}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn.primary:hover{background:var(--pen);border-color:var(--pen)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.small{min-height:32px;padding:0 10px;font-size:13.5px}
+.btn[disabled]{opacity:.45;cursor:default}
+.linkbtn{padding:6px 4px;border:0;background:none;color:var(--pen);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+<div class="banner" id="banner" hidden></div>
+<div class="gate" id="gate">
+  <h1 id="gate-t">Opening your budget…</h1>
+  <p id="gate-s"></p>
+  <button type="button" class="btn" id="gate-b" data-act="here" hidden>Start a separate budget on this device</button>
+</div>
+
+<style>
+.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 12px}
+.mnav{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:3px;background:none;color:var(--ink);cursor:pointer}
+.mnav:hover{background:var(--fill)}
+.mnav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mtitle{margin:0 4px;font:600 22px/1.15 var(--display);letter-spacing:-.01em}
+.pill{padding:1px 9px;border:1px solid var(--ink-2);border-radius:99px;color:var(--ink-2);font-size:12.5px;font-weight:500}
+.pill.closed{border-color:var(--ink);background:var(--ink);color:var(--on-ink)}
+.cols{display:grid;gap:18px}
+.sheet{container:sheet/inline-size;background:var(--sheet);border:1px solid var(--rule);border-radius:2px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-bottom:1px solid var(--rule-2)}
+.sum div{min-width:0;padding:10px 14px}
+.sum div+div{border-left:1px solid var(--rule)}
+.sum dt{color:var(--ink-2);font-size:12.5px}
+.sum dd{margin:2px 0 0;font:600 clamp(14px,4.3vw,17px)/1.2 var(--mono);letter-spacing:-.02em}
+.lhead,.grp,.row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding-left:14px;padding-right:14px}
+.lhead{padding-top:8px;padding-bottom:6px;border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:12.5px}
+.lhead .c-budget,.lhead .c-spent,.lhead .c-carried,.grp .c-budget,.grp .c-spent,.grp .c-carried{display:none}
+.grp{align-items:baseline;padding-top:14px;padding-bottom:5px;border-bottom:1px solid var(--rule-2)}
+.grp .g-name{font:600 15px/1.2 var(--display)}
+.grp .num{color:var(--ink-2);font-size:12.5px}
+.row{grid-template-areas:"name left" "sub carried" "meter meter";row-gap:1px;width:100%;padding-top:10px;border:0;border-radius:0;background:none;text-align:left;cursor:pointer}
+.row:hover,.row:focus-visible{background:var(--fill)}
+.row .c-name{grid-area:name;font-size:15px;font-weight:500;overflow-wrap:anywhere}
+.row .c-left{grid-area:left;font-size:15px;font-weight:600;text-align:right}
+.row .c-sub{grid-area:sub;color:var(--ink-2);font-size:12.5px}
+.row .c-carried{grid-area:carried;color:var(--ink-2);font-size:12.5px;text-align:right}
+.row .c-carried:not(:empty)::before{content:"carried ";font-family:var(--body)}
+.row .c-budget,.row .c-spent{display:none}
+.row .meter{grid-area:meter;height:3px;margin:7px -14px 0;background:var(--pen-wash)}
+.row .meter i{display:block;height:100%;background:var(--pen)}
+.row.over .meter{background:var(--red-wash)}
+.row.over .meter i{background:var(--red)}
+.row .tag{margin-left:6px;color:var(--ink-2);font-size:11.5px;font-weight:400}
+.row .delta{margin-left:6px;font-size:11.5px}
+.row.total{padding-bottom:12px;border-top:1px solid var(--ink);cursor:default}
+.row.total:hover{background:none}
+.row.total .c-name{font:600 15px/1.35 var(--display)}
+.row.total b{padding-bottom:1px;border-bottom:3px double currentColor;font-weight:600}
+.hint{margin:0;padding:10px 14px 12px;color:var(--ink-2);font-size:13px}
+.empty{margin:0;padding:22px 14px;color:var(--ink-2);font-size:14px}
+.side{display:grid;gap:18px;align-content:start}
+.box{padding:14px}
+.sheet.box>h2{margin:0 0 10px;padding:0;font:600 16px/1.2 var(--display)}
+.box p{margin:0 0 12px;font-size:14px}
+.box .empty{padding:0}
+.box .after{margin:12px 0 0;color:var(--ink-2);font-size:13.5px}
+.bars{display:grid;gap:1px}
+.bar{display:grid;grid-template-columns:minmax(84px,34%) minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:5px 4px;border:0;border-radius:2px;background:none;text-align:left;cursor:pointer}
+.bar:hover,.bar:focus-visible{background:var(--fill)}
+.bar .b-name{font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.bar .b-track{display:flex;align-items:center;gap:8px;min-width:0}
+.bar .b-fill{flex:0 0 auto;min-width:2px;height:10px;border-radius:0 4px 4px 0;background:var(--pen)}
+.bar .b-val{font-size:12.5px}
+.tip{position:fixed;z-index:60;display:grid;gap:1px;max-width:240px;padding:8px 10px;border-radius:3px;background:var(--ink);color:var(--on-ink);font-size:12.5px;line-height:1.35;pointer-events:none}
+.tip b{font:600 14px/1.25 var(--mono)}
+@container sheet (min-width:620px){
+.lhead,.grp,.row{grid-template-columns:minmax(0,1fr) repeat(4,minmax(92px,116px));column-gap:0;padding-left:0;padding-right:0}
+.lhead>span,.grp>span{padding:0 10px}
+.lhead>span:first-child,.grp>span:first-child{padding-left:14px}
+.lhead .c-budget,.lhead .c-spent,.lhead .c-carried,.grp .c-budget,.grp .c-spent,.grp .c-carried{display:block}
+.lhead>span+span,.grp>span+span{text-align:right}
+.row{grid-template-areas:none;grid-template-rows:auto auto;row-gap:0;padding-top:0}
+.row .c-name{grid-area:1/1/2/2;padding:9px 10px 0 14px}
+.row .meter{grid-area:2/1/3/2;margin:6px 0 0}
+.row .c-sub{display:none}
+.row .c-budget,.row .c-spent,.row .c-left,.row .c-carried{display:block;padding:9px 10px 8px;border-left:1px solid var(--red-wash);border-bottom:1px solid var(--pen-wash);color:var(--ink);font-size:14px;text-align:right}
+.row .c-budget{grid-area:1/2/3/3}
+.row .c-spent{grid-area:1/3/3/4}
+.row .c-left{grid-area:1/4/3/5}
+.row .c-carried{grid-area:1/5/3/6}
+.row .c-left.neg{color:var(--red)}
+.row .c-carried:not(:empty)::before{content:none}
+.row .delta{display:block;margin:0;color:var(--ink-2)}
+.row.total .num{border-bottom:0}
+}
+@media (min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) 320px;align-items:start}.side{position:sticky;top:52px}}
+</style>
+<section class="view" id="v-budget" hidden>
+  <div class="mbar" id="mb-budget"></div>
+  <div class="cols">
+    <div class="sheet">
+      <dl class="sum" id="sum"></dl>
+      <div id="ledger"></div>
+      <p class="hint" id="ledger-hint">Choose a category to see its receipts or change its budget.</p>
+    </div>
+    <aside class="side">
+      <section class="sheet box" aria-labelledby="went-h"><h2 id="went-h">Where it went</h2><div id="went"></div></section>
+      <section class="sheet box" id="closebox"></section>
+    </aside>
+  </div>
+</section>
+
+<style>
+.slip{position:relative;max-width:430px;margin:6px auto 26px;padding:18px 18px 16px;background:var(--slip);filter:drop-shadow(0 6px 10px rgba(16,23,19,.18))}
+.slip::after{content:"";position:absolute;left:0;right:0;top:100%;height:7px;background:conic-gradient(from -45deg at 50% 100%,var(--slip) 90deg,transparent 0) 0 0/14px 7px repeat-x}
+.slip h1{margin:0 0 12px;font:600 20px/1.2 var(--display);text-align:center}
+.f{display:grid;gap:3px;margin:0 0 12px}
+.f label{color:var(--ink-2);font-size:12.5px}
+.f input,.f select,.f textarea,.line input,.line select{width:100%;min-height:42px;padding:6px 2px;border:0;border-bottom:1.5px solid var(--ink-2);border-radius:0;background-color:transparent;font-size:16px}
+.f select,.line select{appearance:none;-webkit-appearance:none;padding-right:22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%237A8699' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;background-size:16px}
+.f textarea{min-height:96px;padding:8px;border:1.5px solid var(--ink-2);font:16px/1.35 var(--mono);resize:vertical}
+.f input[type="file"]{padding:8px 0;border:0;font-size:14px}
+.amt{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.slip .amt{text-align:right}
+#rf-amt,#nf-amt{font-size:21px;font-weight:500}
+.check{display:flex;align-items:center;gap:10px;min-height:34px;margin:0 0 12px;font-size:14.5px;cursor:pointer}
+.check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--pen)}
+.lines{margin:0 0 14px;padding:4px 0 2px 10px;border-left:2px solid var(--pen-wash)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 92px 30px;gap:8px;align-items:end;margin:0 0 8px}
+.line .x{width:30px;height:42px;border:0;background:none;color:var(--ink-2);font-size:20px;line-height:1;cursor:pointer}
+.rest{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0 0;font-size:13.5px}
+.tear{margin:14px 0 10px;border-top:1.5px dashed var(--ink-2);opacity:.6}
+.total-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px;font:600 15px/1.2 var(--display)}
+.total-line output{font:600 24px/1 var(--mono);letter-spacing:-.02em}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .primary{flex:1 1 150px}
+.err{margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--red);background:var(--red-wash);font-size:14px}
+.ok{margin:12px 0 0;font-size:14px}
+.help{margin:-4px 0 12px;color:var(--ink-2);font-size:13px}
+.pw{display:flex;align-items:center;gap:6px}
+.pw input{flex:1;min-width:0}
+.swap{display:flex;flex-wrap:wrap;gap:0 16px;margin:-4px 0 8px}
+.fine{color:var(--ink-2);font-size:13px}
+</style>
+<section class="view" id="v-receipt" hidden>
+  <form class="slip" id="rf" novalidate>
+    <h1 id="rf-title">New receipt</h1>
+    <div class="f"><label for="rf-date">Date</label><input id="rf-date" type="date"></div>
+    <div class="f"><label for="rf-store">Store or payee</label><input id="rf-store" type="text" maxlength="80" autocomplete="off"></div>
+    <div class="f"><label for="rf-amt" id="rf-amtlab">Amount</label><input id="rf-amt" class="amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+    <div class="f" id="rf-one"><label for="rf-cat">Category</label><select id="rf-cat"></select></div>
+    <label class="check" for="rf-split"><input id="rf-split" type="checkbox"><span>Split between categories</span></label>
+    <div class="lines" id="rf-lines" hidden>
+      <div id="rf-linelist"></div>
+      <button type="button" class="btn small" data-act="line-add">Add another part</button>
+      <p class="rest" id="rf-rest"></p>
+    </div>
+    <label class="check" for="rf-refund"><input id="rf-refund" type="checkbox"><span>This is a refund</span></label>
+    <div class="f"><label for="rf-memo">Note, if you want one</label><input id="rf-memo" type="text" maxlength="200" autocomplete="off"></div>
+    <div class="tear"></div>
+    <p class="total-line"><span>Total</span><output id="rf-total" class="num" for="rf-amt">0.00</output></p>
+    <p class="err" id="rf-err" role="alert" hidden></p>
+    <div class="acts">
+      <button type="submit" class="btn primary" id="rf-save">Save receipt</button>
+      <button type="button" class="btn" id="rf-cancel" data-act="rf-cancel" hidden>Cancel</button>
+      <button type="button" class="btn danger" id="rf-del" data-act="rf-del" hidden>Delete</button>
+    </div>
+    <p class="ok" id="rf-ok" role="status" hidden></p>
+  </form>
+</section>
+
+<style>
+.sheet:not(.box)>h2{margin:0;padding:14px 14px 6px;font:600 17px/1.2 var(--display)}
+.rc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;padding:9px 14px;border:0;border-bottom:1px solid var(--pen-wash);border-radius:0;background:none;text-align:left;cursor:pointer}
+.rc:hover,.rc:focus-visible{background:var(--fill)}
+.rc .r-store{font-weight:500;overflow-wrap:anywhere}
+.rc .r-amt{font-weight:600;text-align:right}
+.rc .r-sub,.rc .r-note{grid-column:1/-1;color:var(--ink-2);font-size:12.5px;overflow-wrap:anywhere}
+.day{margin:0;padding:12px 14px 4px;border-bottom:1px solid var(--rule-2);font:600 13.5px/1.2 var(--display)}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 14px 0}
+.filters .f{margin:0}
+.count{margin:0;padding:10px 14px 8px;color:var(--ink-2);font-size:13px}
+</style>
+<section class="view" id="v-income" hidden>
+  <form class="slip" id="nf" novalidate>
+    <h1 id="nf-title">Add income</h1>
+    <div class="f"><label for="nf-date">Date</label><input id="nf-date" type="date"></div>
+    <div class="f"><label for="nf-src">Where it came from</label><input id="nf-src" type="text" maxlength="80" autocomplete="off" placeholder="Paycheck"></div>
+    <div class="f"><label for="nf-amt">Amount</label><input id="nf-amt" class="amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+    <div class="f"><label for="nf-memo">Note, if you want one</label><input id="nf-memo" type="text" maxlength="200" autocomplete="off"></div>
+    <p class="err" id="nf-err" role="alert" hidden></p>
+    <div class="acts">
+      <button type="submit" class="btn primary" id="nf-save">Add income</button>
+      <button type="button" class="btn" id="nf-cancel" data-act="nf-cancel" hidden>Cancel</button>
+      <button type="button" class="btn danger" id="nf-del" data-act="nf-del" hidden>Delete</button>
+    </div>
+    <p class="ok" id="nf-ok" role="status" hidden></p>
+  </form>
+  <div class="mbar" id="mb-income"></div>
+  <div class="sheet"><div id="inc-list"></div></div>
+</section>
+
+<section class="view" id="v-receipts" hidden>
+  <div class="mbar" id="mb-receipts"></div>
+  <div class="sheet">
+    <div class="filters">
+      <div class="f"><label for="fl-cat">Category</label><select id="fl-cat"></select></div>
+      <div class="f"><label for="fl-q">Search</label><input id="fl-q" type="search" autocomplete="off" placeholder="Store or note"></div>
+    </div>
+    <p class="count" id="rc-count"></p>
+    <div id="rc-list"></div>
+  </div>
+</section>
+
+<style>
+.vh{margin:2px 0 12px;font:600 22px/1.15 var(--display);letter-spacing:-.01em}
+#v-setup,#v-help,#v-receipts,#v-income{max-width:760px;margin:0 auto}
+.stack{display:grid;gap:18px}
+.lede{max-width:62ch;margin:0;padding:0 14px 10px;color:var(--ink-2);font-size:14px}
+.su-g{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 5px;border-bottom:1px solid var(--rule-2)}
+.su-g .g-name{font:600 15px/1.2 var(--display);overflow-wrap:anywhere}
+.su-c{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;gap:10px;padding:2px 14px;border-bottom:1px solid var(--pen-wash)}
+.su-c .nm{display:grid;gap:1px;min-height:46px;align-content:center;padding:4px 0;border:0;background:none;font-weight:500;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.su-c .nm:hover{color:var(--pen)}
+.su-c .nm small{color:var(--ink-2);font-size:12px;font-weight:400}
+.su-c input{width:100%;min-height:38px;padding:4px 2px;border:0;border-bottom:1.5px solid var(--ink-2);border-radius:0;background:transparent;font:500 16px var(--mono);text-align:right}
+.su-add{padding:8px 14px 10px}
+.su-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 14px;border-top:1px solid var(--ink)}
+.su-foot p{margin:0;font-weight:500}
+.gone{padding:0 14px 12px;font-size:14px}
+.gone summary{padding:6px 0;color:var(--ink-2);cursor:pointer}
+.gone li{margin:4px 0}
+.pad{padding:0 14px 14px}
+.pad p{max-width:62ch;margin:0 0 12px;font-size:14.5px}
+.rowb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.note{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--pen);background:var(--fill);font-size:14px}
+.note.bad{border-left-color:var(--red);background:var(--red-wash)}
+.note p{margin:0 0 8px}
+.note .rowb{margin:0}
+</style>
+<section class="view" id="v-setup" hidden>
+  <h1 class="vh">Set up</h1>
+  <div class="stack">
+    <div class="sheet">
+      <h2>Categories and budgets</h2>
+      <p class="lede">Type the amount you plan to spend in each category every month. Choose a category's name to rename it, move it, or have it carry what's left forward.</p>
+      <div id="su-list"></div>
+      <div class="su-foot"><p id="su-total"></p><button type="button" class="btn small" data-act="group-new">Add a group</button></div>
+      <div id="su-gone"></div>
+    </div>
+    <div class="sheet" id="su-data">
+      <h2>Your data</h2>
+      <div class="pad" id="su-where"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.prose{max-width:64ch;padding:2px 14px 16px}
+.prose h2{margin:16px 0 4px;font:600 17px/1.25 var(--display)}
+.prose p,.prose li{font-size:15px;line-height:1.55}
+.prose p{margin:0 0 10px}
+.prose ol{margin:0 0 10px;padding-left:22px}
+.prose li{margin:0 0 6px}
+</style>
+<section class="view" id="v-help" hidden>
+  <h1 class="vh">How it works</h1>
+  <div class="sheet"><div class="prose">
+    <h2>The month</h2>
+    <ol>
+      <li>In Set up, give each category the amount you plan to spend in a month.</li>
+      <li>Enter receipts as you spend. Each one comes out of its category. One receipt can be split between several categories.</li>
+      <li>The Budget page shows what's left in every category. The line under a category inks in as its budget is used, and turns red when you've gone over.</li>
+      <li>Enter paychecks and other money coming in under Income, and the Budget page shows what you saved.</li>
+    </ol>
+    <h2>Carrying forward</h2>
+    <p>Some money isn't meant to be spent this month: the insurance bill that comes twice a year, Christmas, the car repair you know is coming. Turn on “Carry what's left forward” for those categories in Set up.</p>
+    <p>When a month is over, close it on the Budget page. In each carry-forward category, whatever is left is added to that category's balance. If you overspent, the difference comes out of the balance. So a 600.00 bill can be paid from six months of 100.00.</p>
+    <p>Closing a month locks its receipts. If you need to fix something, reopen the month, make the change, and close it again.</p>
+    <h2>Keeping it safe</h2>
+    <p>Set up shows where your budget is saved. From there you can make a backup, which is a single file or block of text, and restore it later or on another device.</p>
+    <div id="help-acct" hidden>
+      <h2>Your account</h2>
+      <p>Your budget is saved to your account, so it opens on your phone, your laptop or any computer once you sign in. A change made on one device shows up on the others within a minute, or as soon as you come back to the page.</p>
+      <p>Two people can keep one budget by signing in to the same account. If both add receipts at the same moment, both are kept.</p>
+      <p>Forgot your password? Choose Sign in, then “Forgot password?”. A link is sent to your email. It opens this site and asks you for a new password.</p>
+      <p>Other people with accounts here can't see your budget. Whoever runs this site looks after its database and is able to open it.</p>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#budget" data-nav="budget"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-budget"/></svg><span>Budget</span></a>
+  <a href="#receipts" data-nav="receipts"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-list"/></svg><span>Receipts</span></a>
+  <a href="#receipt" data-nav="receipt" class="add"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></a>
+  <a href="#income" data-nav="income"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-in"/></svg><span>Income</span></a>
+  <a href="#setup" data-nav="setup"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-setup"/></svg><span>Set up</span></a>
+</nav>
+
+<style>
+.dlg{width:100%;max-width:100%;max-height:88vh;max-height:88dvh;margin:auto 0 0;padding:0;border:0;border-radius:8px 8px 0 0;background:var(--slip);color:var(--ink);overflow:hidden}
+.dlg[open]{display:flex;flex-direction:column}
+.dlg::backdrop{background:rgba(10,16,12,.55)}
+.dlg header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}
+.dlg h2{margin:0;font:600 19px/1.2 var(--display);overflow-wrap:anywhere}
+.dlg .x{flex:none;width:36px;height:36px;border:0;border-radius:3px;background:none;color:var(--ink-2);font-size:24px;line-height:1;cursor:pointer}
+.dlg .x:hover{background:var(--fill)}
+.dlg .body{padding:6px 16px 14px;overflow:auto}
+.dlg .body p{margin:0 0 12px}
+.dlg .body .help{margin-top:-4px}
+.dlg h3{margin:14px 0 4px;font:600 15px/1.2 var(--display)}
+.dlg footer{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--rule)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 0;margin:0 0 14px}
+.kv dt{color:var(--ink-2)}
+.kv dd{margin:0;padding-left:14px;text-align:right}
+.kv .sumline{padding-top:5px;border-top:1px solid var(--ink);color:var(--ink);font-weight:600}
+.kv dd.sumline.neg{color:var(--red)}
+.dlg .rc{padding-left:0;padding-right:0}
+.choice{display:grid;gap:2px;width:100%;margin:0 0 8px;padding:12px;border:1px solid var(--rule-2);border-radius:3px;background:none;text-align:left;cursor:pointer}
+.choice:hover{background:var(--fill);border-color:var(--ink)}
+.choice b{font-weight:600}
+.choice span{color:var(--ink-2);font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:70px;z-index:70;width:max-content;max-width:min(92vw,440px);padding:10px 14px;border-radius:3px;background:var(--ink);color:var(--on-ink);font-size:14px;transform:translateX(-50%);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (min-width:600px){.dlg{width:470px;margin:auto;border-radius:4px}}
+@media (min-width:900px){.toast{bottom:28px}}
+</style>
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-title">
+  <header><h2 id="dlg-title"></h2><button type="button" class="x" data-act="shut" aria-label="Close">×</button></header>
+  <div class="body" id="dlg-body"></div>
+  <footer id="dlg-foot"></footer>
+</dialog>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script id="core">
+/* The budget's rules, with no page or storage in sight. Money is whole cents. Dates are "YYYY-MM-DD", months "YYYY-MM". */
+const Core = (() => {
+  "use strict";
+  const APP = "carry-forward";
+  const FORMAT = 1;
+  const MAX_CENTS = 99999999999;
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const pad = (n) => String(n).padStart(2, "0");
+
+  function newId(prefix) {
+    const a = new Uint32Array(2);
+    if (globalThis.crypto && globalThis.crypto.getRandomValues) globalThis.crypto.getRandomValues(a);
+    else { a[0] = Math.random() * 4294967296; a[1] = Math.random() * 4294967296; }
+    return prefix + (a[0].toString(36) + a[1].toString(36)).padEnd(10, "0").slice(0, 10);
+  }
+
+  /* ---------- money ---------- */
+  function parseMoney(input) {
+    let s = String(input == null ? "" : input).trim();
+    if (!s) return { ok: false, error: "Enter an amount." };
+    s = s.replace(/[$,\s]/g, "").replace(/\u2212/g, "-");
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (s[0] === "-") { neg = !neg; s = s.slice(1); } else if (s[0] === "+") s = s.slice(1);
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { ok: false, error: "That doesn't look like an amount. Try 12.50." };
+    const dot = s.indexOf(".");
+    const whole = dot < 0 ? s : s.slice(0, dot);
+    const frac = dot < 0 ? "" : s.slice(dot + 1);
+    if (frac.length > 2) return { ok: false, error: "Use at most two decimal places." };
+    if (whole.length > 9) return { ok: false, error: "That amount is too large." };
+    const cents = Number(whole || "0") * 100 + Number((frac + "00").slice(0, 2));
+    return { ok: true, cents: neg && cents ? -cents : cents };
+  }
+  /* 108669 -> "1,086.69"; negatives get a real minus sign. */
+  function fmt(cents, opts) {
+    const o = opts || {};
+    const n = Math.round(Number(cents) || 0);
+    const abs = Math.abs(n);
+    const whole = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const sign = n < 0 ? "\u2212" : o.plus && n > 0 ? "+" : "";
+    return sign + (o.symbol ? "$" : "") + whole + "." + pad(abs % 100);
+  }
+  /* For putting an amount back into a text box: "1086.69". */
+  function plain(cents) {
+    const n = Math.round(Number(cents) || 0);
+    const abs = Math.abs(n);
+    return (n < 0 ? "-" : "") + Math.floor(abs / 100) + "." + pad(abs % 100);
+  }
+
+  /* ---------- dates ---------- */
+  function dateStr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function isMonth(s) { return typeof s === "string" && /^(19|20|21)\d\d-(0[1-9]|1[0-2])$/.test(s); }
+  function daysIn(m) { return new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(); }
+  function isDate(s) {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s) || !isMonth(s.slice(0, 7))) return false;
+    const d = +s.slice(8, 10);
+    return d >= 1 && d <= daysIn(s.slice(0, 7));
+  }
+  function monthOf(s) { return s.slice(0, 7); }
+  function addMonths(m, n) {
+    let y = +m.slice(0, 4);
+    let mo = +m.slice(5, 7) - 1 + n;
+    y += Math.floor(mo / 12);
+    mo = ((mo % 12) + 12) % 12;
+    return y + "-" + pad(mo + 1);
+  }
+  function monthName(m) { return MONTHS[+m.slice(5, 7) - 1]; }
+  function monthLabel(m) { return monthName(m) + " " + m.slice(0, 4); }
+  function dayLabel(s) {
+    const d = new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    return DAYS[d.getDay()] + ", " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getDate();
+  }
+  function shortDate(ms) {
+    const d = new Date(ms);
+    if (isNaN(d)) return "";
+    return MONTHS[d.getMonth()].slice(0, 3) + " " + d.getDate() + ", " + d.getFullYear();
+  }
+
+  /* ---------- what gets stored ----------
+     book:  { v, app, rev, created, groups:[{id,name}], cats:[{id,g,name,b,cf,start,gone}], closed:{ "YYYY-MM": {at, b:{catId:cents}, d:{catId:cents}} } }
+     month: { v, m, rev, r:[receipt], o:{catId:cents} }      o = budgets that apply to this month only
+     receipt (spending): { id, d, k:"e", p, n, t, l:[{c:catId, a:cents}] }     one line, or several for a split
+     receipt (income):   { id, d, k:"i", p, n, t }
+     rev is the time of the last change, used to ignore stale copies arriving late. */
+  const str = (x, max) => (typeof x === "string" ? x.slice(0, max) : "");
+  const cents = (x) => (Number.isFinite(x) ? Math.max(-MAX_CENTS, Math.min(MAX_CENTS, Math.round(x))) : 0);
+  const stamp = (x) => (Number.isFinite(x) && x > 0 ? Math.round(x) : 0);
+  const idOk = (x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x);
+
+  function emptyBook(nowMs) { return { v: FORMAT, app: APP, rev: 0, created: nowMs || 0, groups: [], cats: [], closed: {} }; }
+  function emptyMonth(m) { return { v: FORMAT, m, rev: 0, r: [], o: {} }; }
+
+  /* Stored data may be old, hand-edited or from a backup: rebuild it field by field. */
+  function cleanBook(raw) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    const b = emptyBook(stamp(src.created));
+    b.rev = stamp(src.rev);
+    const seenG = new Set();
+    const seenC = new Set();
+    for (const g of Array.isArray(src.groups) ? src.groups : []) {
+      if (!g || !idOk(g.id) || seenG.has(g.id)) continue;
+      seenG.add(g.id);
+      b.groups.push({ id: g.id, name: str(g.name, 60).trim() || "Group" });
+    }
+    for (const c of Array.isArray(src.cats) ? src.cats : []) {
+      if (!c || !idOk(c.id) || seenC.has(c.id)) continue;
+      seenC.add(c.id);
+      b.cats.push({ id: c.id, g: idOk(c.g) ? c.g : "", name: str(c.name, 60).trim() || "Category", b: Math.max(0, cents(c.b)), cf: !!c.cf, start: cents(c.start), gone: !!c.gone });
+    }
+    const closed = src.closed && typeof src.closed === "object" ? src.closed : {};
+    for (const m of Object.keys(closed).sort()) {
+      const r = closed[m];
+      if (!isMonth(m) || !r || typeof r !== "object") continue;
+      const rec = { at: stamp(r.at), b: {}, d: {} };
+      for (const k of Object.keys(r.b && typeof r.b === "object" ? r.b : {})) if (idOk(k)) rec.b[k] = Math.max(0, cents(r.b[k]));
+      for (const k of Object.keys(r.d && typeof r.d === "object" ? r.d : {})) if (idOk(k)) rec.d[k] = cents(r.d[k]);
+      b.closed[m] = rec;
+    }
+    return b;
+  }
+  function cleanMonth(raw, m) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    const out = emptyMonth(m);
+    out.rev = stamp(src.rev);
+    const seen = new Set();
+    for (const r of Array.isArray(src.r) ? src.r : []) {
+      if (!r || !idOk(r.id) || seen.has(r.id) || !isDate(r.d) || r.d.slice(0, 7) !== m) continue;
+      const rc = { id: r.id, d: r.d, k: r.k === "i" ? "i" : "e", p: str(r.p, 80), n: str(r.n, 200), t: cents(r.t) };
+      if (rc.k === "e") {
+        rc.l = [];
+        for (const l of Array.isArray(r.l) ? r.l : []) if (l && idOk(l.c) && Number.isFinite(l.a)) rc.l.push({ c: l.c, a: cents(l.a) });
+        if (!rc.l.length) continue;
+        rc.t = rc.l.reduce((s, l) => s + l.a, 0);
+      }
+      seen.add(r.id);
+      out.r.push(rc);
+    }
+    const o = src.o && typeof src.o === "object" ? src.o : {};
+    for (const k of Object.keys(o)) if (idOk(k)) out.o[k] = Math.max(0, cents(o[k]));
+    return out;
+  }
+
+  /* ---------- reading a month ---------- */
+  function closedRec(book, m) { return has(book.closed, m) ? book.closed[m] : null; }
+  function spentByCat(month) {
+    const out = {};
+    for (const r of month.r) if (r.k === "e") for (const l of r.l) out[l.c] = (out[l.c] || 0) + l.a;
+    return out;
+  }
+  function incomeOf(month) {
+    let t = 0;
+    for (const r of month.r) if (r.k === "i") t += r.t;
+    return t;
+  }
+  /* A closed month keeps the budget it was closed with. An open one uses its own amount if it has one, else the usual amount. */
+  function budgetFor(book, month, m, cat) {
+    const rec = closedRec(book, m);
+    if (rec) return rec.b[cat.id] || 0;
+    if (month && has(month.o, cat.id)) return month.o[cat.id];
+    return cat.b || 0;
+  }
+  /* The balance a category brings into month m: what was already set aside, plus what every earlier closed month left. */
+  function carriedIn(book, m, id) {
+    const cat = book.cats.find((c) => c.id === id);
+    let bal = cat ? cat.start || 0 : 0;
+    for (const mm of Object.keys(book.closed)) if (mm < m && has(book.closed[mm].d, id)) bal += book.closed[mm].d[id];
+    return bal;
+  }
+  function carriedNow(book, id) { return carriedIn(book, "9999-12", id); }
+
+  /* Everything the Budget page shows for one month. */
+  function monthView(book, month, m) {
+    const rec = closedRec(book, m);
+    const spent = spentByCat(month);
+    const known = new Set();
+    const rows = [];
+    for (const cat of book.cats) {
+      known.add(cat.id);
+      const s = spent[cat.id] || 0;
+      if (rec ? !(has(rec.b, cat.id) || s) : cat.gone && !s) continue;
+      const budget = budgetFor(book, month, m, cat);
+      const cf = rec ? has(rec.d, cat.id) : cat.cf && !cat.gone;
+      const brought = cf ? carriedIn(book, m, cat.id) : 0;
+      const delta = rec && cf ? rec.d[cat.id] : null;
+      rows.push({ id: cat.id, g: cat.g, name: cat.name, gone: cat.gone, budget, spent: s, left: budget - s, cf, brought, delta, carried: brought + (delta || 0), own: !rec && has(month.o, cat.id) });
+    }
+    let stray = 0;
+    for (const id of Object.keys(spent)) if (!known.has(id)) stray += spent[id];
+    if (stray) rows.push({ id: "", g: "", name: "Uncategorized", gone: true, budget: 0, spent: stray, left: -stray, cf: false, brought: 0, delta: null, carried: 0, own: false });
+
+    const groups = [];
+    const byId = new Map();
+    for (const g of book.groups) { const o = { id: g.id, name: g.name, rows: [], budget: 0, spent: 0, left: 0 }; byId.set(g.id, o); groups.push(o); }
+    const other = { id: "", name: "Other", rows: [], budget: 0, spent: 0, left: 0 };
+    const tot = { budget: 0, spent: 0, left: 0, carried: 0, anyCf: false };
+    for (const r of rows) {
+      const g = byId.get(r.g) || other;
+      g.rows.push(r); g.budget += r.budget; g.spent += r.spent; g.left += r.left;
+      tot.budget += r.budget; tot.spent += r.spent; tot.left += r.left;
+      if (r.cf) { tot.carried += r.carried; tot.anyCf = true; }
+    }
+    if (other.rows.length) groups.push(other);
+    const income = incomeOf(month);
+    return { m, closed: !!rec, closedAt: rec ? rec.at : 0, groups: groups.filter((g) => g.rows.length), rows, tot, income, hasIncome: month.r.some((r) => r.k === "i"), saved: income - tot.spent, entries: month.r.length };
+  }
+  function topSpending(view, n) {
+    const rows = view.rows.filter((r) => r.spent > 0).sort((a, b) => b.spent - a.spent);
+    const total = rows.reduce((s, r) => s + r.spent, 0);
+    return rows.slice(0, n).map((r) => ({ id: r.id, name: r.name, spent: r.spent, share: total ? r.spent / total : 0 }));
+  }
+
+  /* ---------- closing and reopening a month ---------- */
+  /* b = the budget each category had; d = what each carry-forward category had left (minus if overspent). */
+  function closePlan(book, month, m) {
+    const v = monthView(book, month, m);
+    const plan = { b: {}, d: {} };
+    for (const r of v.rows) {
+      if (!r.id) continue;
+      plan.b[r.id] = r.budget;
+      if (r.cf) plan.d[r.id] = r.left;
+    }
+    return plan;
+  }
+  function applyClose(book, m, plan, nowMs) {
+    book.closed[m] = { at: nowMs, b: plan.b, d: plan.d };
+    return book;
+  }
+  /* Reopening hands the month its own budgets back, so its numbers don't shift if the usual amounts have changed since. */
+  function applyReopen(book, month, m) {
+    const rec = closedRec(book, m);
+    if (!rec) return false;
+    let touched = false;
+    for (const id of Object.keys(rec.b)) {
+      const cat = book.cats.find((c) => c.id === id);
+      if (!cat) continue;
+      if (rec.b[id] !== cat.b) { if (month.o[id] !== rec.b[id]) { month.o[id] = rec.b[id]; touched = true; } }
+      else if (has(month.o, id)) { delete month.o[id]; touched = true; }
+    }
+    delete book.closed[m];
+    return touched;
+  }
+
+  /* ---------- small edits ---------- */
+  function upsertReceipt(month, rc) {
+    const i = month.r.findIndex((x) => x.id === rc.id);
+    if (i >= 0) month.r[i] = rc; else month.r.push(rc);
+  }
+  function removeReceipt(month, id) {
+    const i = month.r.findIndex((x) => x.id === id);
+    if (i >= 0) month.r.splice(i, 1);
+    return i >= 0;
+  }
+  function moveCat(book, id, dir) {
+    const cat = book.cats.find((c) => c.id === id);
+    if (!cat) return false;
+    const sib = book.cats.filter((c) => c.g === cat.g && !c.gone);
+    const j = sib.indexOf(cat) + dir;
+    if (j < 0 || j >= sib.length) return false;
+    const a = book.cats.indexOf(cat);
+    const b = book.cats.indexOf(sib[j]);
+    book.cats[a] = sib[j];
+    book.cats[b] = cat;
+    return true;
+  }
+  function moveGroup(book, id, dir) {
+    const i = book.groups.findIndex((g) => g.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= book.groups.length) return false;
+    const t = book.groups[i];
+    book.groups[i] = book.groups[j];
+    book.groups[j] = t;
+    return true;
+  }
+
+  /* ---------- a common starting set, and sample numbers ---------- */
+  /* [group, [[category, sample budget, carries forward, sample amount already set aside]]] */
+  const CATALOG = [
+    ["Home", [["Rent or mortgage", 145000, 0, 0], ["Home insurance", 9500, 1, 38000], ["Repairs", 12000, 1, 21050]]],
+    ["Car", [["Gas", 16000, 0, 0], ["Car insurance", 11800, 1, 59000], ["Car repairs", 7500, 1, 4000]]],
+    ["Bills", [["Electric", 13000, 0, 0], ["Water", 5500, 0, 0], ["Phone and internet", 14500, 0, 0]]],
+    ["Food", [["Groceries", 62000, 0, 0], ["Eating out", 15000, 0, 0]]],
+    ["Family", [["Clothing", 9000, 1, 5500], ["Health", 11000, 1, 13000], ["Personal", 8000, 0, 0]]],
+    ["Giving and saving", [["Giving", 30000, 0, 0], ["Gifts", 6000, 1, 18000], ["Vacation", 15000, 1, 90000], ["Emergency fund", 20000, 1, 240000]]],
+  ];
+  function starter(nowMs, filled, mkId) {
+    const book = emptyBook(nowMs);
+    let gi = 0;
+    let ci = 0;
+    for (const [gname, cats] of CATALOG) {
+      const g = { id: mkId ? mkId("g") : "g" + ++gi, name: gname };
+      book.groups.push(g);
+      for (const [name, budget, cf, start] of cats) book.cats.push({ id: mkId ? mkId("c") : "c" + ++ci, g: g.id, name, b: filled ? budget : 0, cf: !!cf, start: filled ? start : 0, gone: false });
+    }
+    return book;
+  }
+  /* [day, store, [[category, cents]...], same every month] */
+  const SAMPLE_SPENDING = [
+    [1, "Mortgage payment", [["Rent or mortgage", 145000]], 1],
+    [2, "Greenleaf Grocery", [["Groceries", 13247]]],
+    [3, "Fill-Up Station", [["Gas", 4410]]],
+    [4, "Food pantry", [["Giving", 15000]], 1],
+    [5, "Phone and internet bill", [["Phone and internet", 14500]], 1],
+    [6, "Pizza night", [["Eating out", 3865]]],
+    [7, "Greenleaf Grocery", [["Groceries", 9812]]],
+    [8, "Valley Power", [["Electric", 11873]]],
+    [9, "Barber", [["Personal", 2800]]],
+    [10, "Fill-Up Station", [["Gas", 3922]]],
+    [11, "City water", [["Water", 5740]]],
+    [12, "Shoe store", [["Clothing", 6499]]],
+    [13, "Corner market", [["Groceries", 4380]]],
+    [14, "Coffee shop", [["Eating out", 1260]]],
+    [15, "Pharmacy", [["Health", 2315]]],
+    [16, "Greenleaf Grocery", [["Groceries", 11106]]],
+    [17, "Fill-Up Station", [["Gas", 3988]]],
+    [18, "Food pantry", [["Giving", 15000]], 1],
+    [19, "Hardware store", [["Repairs", 3742]]],
+    [20, "Taco truck", [["Eating out", 2240]]],
+    [21, "Greenleaf Grocery", [["Groceries", 8850]]],
+    [22, "Bookshop", [["Personal", 1899]]],
+    [23, "Warehouse club", [["Groceries", 12300], ["Personal", 2464], ["Gifts", 4000]]],
+    [24, "Fill-Up Station", [["Gas", 3102]]],
+    [25, "Diner", [["Eating out", 4630]]],
+    [26, "Corner market", [["Groceries", 3975]]],
+    [27, "Dentist", [["Health", 4000]]],
+    [28, "Greenleaf Grocery", [["Groceries", 5020]]],
+  ];
+  const SAMPLE_INCOME = [[1, "Paycheck", 245000], [15, "Paycheck", 245000], [20, "Side work", 32000]];
+  /* Three months of an invented household: two months back is closed, this month runs up to today. */
+  function sample(now) {
+    const todayStr = dateStr(now);
+    const cur = todayStr.slice(0, 7);
+    const day = +todayStr.slice(8);
+    const book = starter(0, true, null);
+    const idOf = new Map(book.cats.map((c) => [c.name, c.id]));
+    const ms = [addMonths(cur, -2), addMonths(cur, -1), cur];
+    const months = {};
+    ms.forEach((m, k) => {
+      const doc = emptyMonth(m);
+      const last = daysIn(m);
+      const limit = k === 2 ? day : 31;
+      let seed = +m.slice(0, 4) * 12 + +m.slice(5, 7);
+      const vary = (c, fixed) => {
+        if (fixed || k === 2) return c;
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return Math.round(c * (0.9 + (seed % 2000) / 10000));
+      };
+      SAMPLE_SPENDING.forEach((t, i) => {
+        if (t[0] > limit) return;
+        const l = t[2].map(([name, c]) => ({ c: idOf.get(name), a: vary(c, t[3]) }));
+        doc.r.push({ id: "s" + k + "e" + i, d: m + "-" + pad(Math.min(t[0], last)), k: "e", p: t[1], n: "", t: l.reduce((s, x) => s + x.a, 0), l });
+      });
+      SAMPLE_INCOME.forEach((t, i) => {
+        if (t[0] > limit) return;
+        doc.r.push({ id: "s" + k + "i" + i, d: m + "-" + pad(Math.min(t[0], last)), k: "i", p: t[1], n: "", t: t[2] });
+      });
+      months[m] = doc;
+    });
+    /* a bill that comes twice a year, paid out of what its category had carried forward */
+    months[ms[1]].r.push({ id: "s1big", d: ms[1] + "-09", k: "e", p: "Car insurance, six months", n: "", t: 70800, l: [{ c: idOf.get("Car insurance"), a: 70800 }] });
+    const at = new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 1, 1).getTime();
+    applyClose(book, ms[0], closePlan(book, months[ms[0]], ms[0]), at - 30 * 86400000);
+    if (day >= 8) applyClose(book, ms[1], closePlan(book, months[ms[1]], ms[1]), at + 86400000);
+    return { book, months, open: day < 6 ? ms[1] : cur };
+  }
+
+  /* ---------- two devices at once ----------
+     Both devices started from `base`. This one now holds `mine`; the store holds `theirs`. Start from theirs and lay on top
+     whatever this device added, changed or removed, so that neither side's work is lost. A receipt is kept whole: if both
+     changed the same one, this device's version wins. A category or group is merged setting by setting. */
+  function merge3(base, mine, theirs) {
+    const book = Array.isArray(mine.groups);
+    const b = base || (book ? emptyBook(0) : emptyMonth(mine.m));
+    const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    const index = (l) => new Map(l.map((x) => [x.id, x]));
+    function map(bm, mm, tm) {
+      const out = {};
+      const get = (o, k) => (has(o, k) ? o[k] : undefined);
+      const eq = (x, y) => (x === undefined || y === undefined ? x === y : same(x, y));
+      for (const k of new Set(Object.keys(mm).concat(Object.keys(tm)))) {
+        const v = eq(get(mm, k), get(bm, k)) ? get(tm, k) : get(mm, k);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    function list(bl, ml, tl, byField) {
+      const B = index(bl);
+      const M = index(ml);
+      const T = index(tl);
+      const out = [];
+      for (const x of tl) {
+        const m = M.get(x.id);
+        const o = B.get(x.id);
+        if (m) out.push(!o ? m : same(m, o) ? x : byField && !same(x, o) ? map(o, m, x) : m);
+        else if (!o || !same(x, o)) out.push(x); /* new or changed over there; otherwise this device removed it */
+      }
+      for (const x of ml) if (!T.has(x.id) && (!B.has(x.id) || !same(x, B.get(x.id)))) out.push(x); /* new here, or changed here while removed there */
+      /* the order: keep this device's arrangement if it rearranged things and the other one didn't */
+      const seq = (l, p, q) => l.filter((x) => p.has(x.id) && q.has(x.id)).map((x) => x.id).join(" ");
+      if (seq(ml, B, M) === seq(bl, B, M) || seq(tl, B, T) !== seq(bl, B, T)) return out;
+      const at = new Map(ml.map((x, i) => [x.id, i]));
+      return out.map((x, i) => [at.has(x.id) ? at.get(x.id) : ml.length + i, x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+    }
+    const out = clone(theirs);
+    if (book) {
+      out.groups = list(b.groups, mine.groups, theirs.groups, true);
+      out.cats = list(b.cats, mine.cats, theirs.cats, true);
+      out.closed = map(b.closed, mine.closed, theirs.closed);
+    } else {
+      out.r = list(b.r, mine.r, theirs.r, false);
+      out.o = map(b.o, mine.o, theirs.o);
+    }
+    return clone(out);
+  }
+
+  /* ---------- backups ---------- */
+  function makeBackup(book, months, nowIso) {
+    const strip = (doc) => { const c = clone(doc); delete c.rev; return c; };
+    return { app: APP, format: FORMAT, exported: nowIso, book: strip(book), months: months.filter((d) => d.r.length || Object.keys(d.o).length).map(strip).sort((a, b) => (a.m < b.m ? -1 : 1)) };
+  }
+  function readBackup(text) {
+    let raw;
+    try { raw = JSON.parse(String(text).trim()); } catch (e) { return { ok: false, error: "That isn't a complete backup. Paste all of the text, from the first { to the last }." }; }
+    if (!raw || typeof raw !== "object" || raw.app !== APP || !raw.book) return { ok: false, error: "That isn't a Carry It Forward backup." };
+    if (Number(raw.format) > FORMAT) return { ok: false, error: "This backup was made by a newer version of this page." };
+    const book = cleanBook(raw.book);
+    book.rev = 0;
+    const months = [];
+    const seen = new Set();
+    for (const md of Array.isArray(raw.months) ? raw.months : []) {
+      if (!md || !isMonth(md.m) || seen.has(md.m)) continue;
+      seen.add(md.m);
+      const c = cleanMonth(md, md.m);
+      c.rev = 0;
+      if (c.r.length || Object.keys(c.o).length) months.push(c);
+    }
+    return { ok: true, book, months, exported: str(raw.exported, 40), entries: months.reduce((s, d) => s + d.r.length, 0) };
+  }
+
+  return { APP, FORMAT, has, clone, pad, newId, parseMoney, fmt, plain, dateStr, isMonth, isDate, daysIn, monthOf, addMonths, monthName, monthLabel, dayLabel, shortDate,
+    emptyBook, emptyMonth, cleanBook, cleanMonth, closedRec, spentByCat, incomeOf, budgetFor, carriedIn, carriedNow, monthView, topSpending,
+    closePlan, applyClose, applyReopen, upsertReceipt, removeReceipt, moveCat, moveGroup, starter, sample, merge3, makeBackup, readBackup };
+})();
+</script>
+
+<script id="app">
+/* The page: where the budget is kept, what's on screen, and what each control does. */
+(() => {
+  "use strict";
+  const C = Core;
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const today = () => C.dateStr(new Date());
+  const thisMonth = () => today().slice(0, 7);
+  const inRuntime = !!(window.claude && typeof window.claude.use === "function");
+  const VIEWS = ["budget", "receipt", "income", "receipts", "setup", "help"];
+  /* Opened from a link in an email (a password reset or a confirmation)? Take what the link carries out of the address
+     straight away, before anything else looks at the address or it lingers in the browser's history. */
+  function takeLink() {
+    let out = null;
+    try {
+      const h = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+      const q = new URLSearchParams(location.search || "");
+      const kinds = ["recovery", "signup", "invite", "magiclink", "email_change", "email"];
+      if (h.get("access_token") && h.get("refresh_token")) out = { kind: "session", at: h.get("access_token"), rt: h.get("refresh_token"), type: h.get("type") || "" };
+      else if (q.get("token_hash")) out = { kind: "hash", hash: q.get("token_hash"), type: kinds.includes(q.get("type")) ? q.get("type") : "email" };
+      else if (h.get("error_code") || h.get("error_description") || q.get("error_code")) out = { kind: "error" };
+      if (out) history.replaceState(null, "", location.pathname);
+    } catch (e) {}
+    return out;
+  }
+  let Link = inRuntime ? null : takeLink();
+
+  /* ---------- building elements. Anything a person typed or that came from storage goes in as text, never as markup. ---------- */
+  function add(node, kids) {
+    for (const k of kids) {
+      if (k == null || k === false) continue;
+      if (Array.isArray(k)) add(node, k);
+      else node.append(k.nodeType ? k : document.createTextNode(String(k)));
+    }
+  }
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const k in attrs || {}) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "onclick") n.addEventListener("click", v);
+      else if (k === "value" || k === "checked" || k === "disabled" || k === "hidden" || k === "readOnly") n[k] = v;
+      else n.setAttribute(k, v === true ? "" : String(v));
+    }
+    add(n, kids);
+    return n;
+  }
+  function icon(name) {
+    const NS = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 20 20");
+    s.setAttribute("aria-hidden", "true");
+    const u = document.createElementNS(NS, "use");
+    u.setAttribute("href", "#i-" + name);
+    s.append(u);
+    return s;
+  }
+  /* Redraw a region only when what it shows has changed, so focus and scroll stay put. */
+  function draw(node, sig, build) {
+    if (node._sig === sig) return false;
+    node._sig = sig;
+    const f = document.createDocumentFragment();
+    add(f, [build()]);
+    node.replaceChildren(f);
+    return true;
+  }
+
+  /* ---------- where the budget is kept ----------
+     A few places share one small interface: this browser, the person's account, and plain memory for the sample.
+     Everything is stored as a few documents: "book" (categories, budgets, closed months) and one "m-YYYY-MM" per month of receipts. */
+  const KEY = "cf1.";
+  function makeLocalStore() {
+    let ls = null;
+    try { ls = window.localStorage; ls.setItem(KEY + "probe", "1"); ls.removeItem(KEY + "probe"); } catch (e) { ls = null; }
+    const mem = new Map();
+    const get = (k) => { if (!ls) return mem.has(k) ? mem.get(k) : null; try { return ls.getItem(KEY + k); } catch (e) { return null; } };
+    const set = (k, v) => { if (ls) ls.setItem(KEY + k, v); else mem.set(k, v); };
+    const del = (k) => { if (!ls) { mem.delete(k); return; } try { ls.removeItem(KEY + k); } catch (e) {} };
+    const keys = () => {
+      if (!ls) return [...mem.keys()];
+      const out = [];
+      try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.startsWith(KEY)) out.push(k.slice(KEY.length)); } } catch (e) {}
+      return out;
+    };
+    const read = (id) => { const t = get("doc." + id); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } };
+    return {
+      kind: "local",
+      volatile: !ls,
+      read,
+      write: (id, data) => set("doc." + id, JSON.stringify(data)),
+      remove: (id) => del("doc." + id),
+      all: () => keys().filter((k) => k.startsWith("doc.")).map((k) => ({ id: k.slice(4), data: read(k.slice(4)) })).filter((x) => x.data),
+      flag(name, value) {
+        if (value === undefined) return get("flag." + name);
+        if (value === null) del("flag." + name);
+        else { try { set("flag." + name, String(value)); } catch (e) {} }
+        return value;
+      },
+    };
+  }
+  function makeMemStore(docs) {
+    const mem = new Map(Object.entries(docs || {}));
+    return {
+      kind: "memory",
+      read: (id) => (mem.has(id) ? C.clone(mem.get(id)) : null),
+      write: (id, data) => { mem.set(id, C.clone(data)); },
+      remove: (id) => { mem.delete(id); },
+      all: () => [...mem.entries()].map(([id, data]) => ({ id, data: C.clone(data) })),
+    };
+  }
+  /* The account store: each person's documents sit under data/users/<their id>/, which only they can read. */
+  function makeCloudStore(db, uid) {
+    const col = db.collection("data/users/" + uid);
+    const body = (snap) => (snap && snap.exists ? C.clone(snap.data()) : null);
+    const again = async (fn) => {
+      try { return await fn(); } catch (e) {
+        if (!e || e.code !== "unavailable") throw e;
+        await sleep(500 + Math.random() * 900);
+        return fn();
+      }
+    };
+    return {
+      kind: "cloud",
+      watch: (id, onData, onError) => col.doc(id).onSnapshot((snap) => onData(body(snap), { confirmed: !(snap.metadata && snap.metadata.fromCache) }), onError),
+      /* One answer straight from the store: the document, or null if there is none. A copy from an earlier visit doesn't count. */
+      probe(id) {
+        return new Promise((resolve, reject) => {
+          let unsub = null;
+          let done = false;
+          const finish = (fn, v) => { if (done) return; done = true; setTimeout(() => { if (unsub) { try { unsub(); } catch (e) {} } }, 0); fn(v); };
+          unsub = col.doc(id).onSnapshot((snap) => { if (!(snap.metadata && snap.metadata.fromCache)) finish(resolve, body(snap)); }, (err) => finish(reject, err));
+        });
+      },
+      readOnce: async (id) => body(await again(() => col.doc(id).get())),
+      write: (id, data) => again(() => col.doc(id).set(data)),
+      remove: (id) => again(() => col.doc(id).delete()),
+      all: async () => (await again(() => col.get())).docs.filter((d) => d.exists).map((d) => ({ id: d.id, data: C.clone(d.data()) })),
+    };
+  }
+
+  /* On a site with accounts: each person's documents are rows in one table, and the database itself only lets a signed-in
+     person reach their own rows. A save names the copy it was based on, so two devices can't quietly overwrite each other.
+     Changes made on other devices are picked up by asking again now and then, and whenever the page comes back into view. */
+  function makeAccountStore(db, uid) {
+    const table = () => db.from("budget_docs");
+    const seen = new Map(); /* document -> the rev the database last showed or accepted; 0 means no such row */
+    const subs = new Map();
+    let stopped = false;
+    let looking = false;
+    let last = 0;
+    const problem = (error, status) => {
+      const code = String((error && error.code) || "");
+      const e = new Error((error && error.message) || "request failed");
+      e.status = status || 0;
+      if (code === "PGRST205" || code === "42P01") e.code = "not_set_up";
+      else if (code === "23514" || status === 413) e.code = "too_large";
+      else if (code === "42501" || code === "PGRST301" || code === "PGRST302" || code === "PGRST303" || status === 401 || status === 403) e.code = "denied";
+      else e.code = "unavailable";
+      return e;
+    };
+    const clash = () => Object.assign(new Error("changed on another device"), { code: "conflict" });
+    const ask = async (query) => {
+      const res = await query;
+      if (res.error) throw problem(res.error, res.status);
+      return res.data;
+    };
+    const again = async (fn) => {
+      try { return await fn(); } catch (e) {
+        if (!e || e.code !== "unavailable") throw e;
+        await sleep(500 + Math.random() * 900);
+        return fn();
+      }
+    };
+    const one = async (id) => {
+      const rows = await ask(table().select("data").eq("user_id", uid).eq("doc_id", id).limit(1));
+      const data = rows && rows[0] && rows[0].data ? rows[0].data : null;
+      seen.set(id, data ? Number(data.rev) || 0 : 0);
+      return data ? C.clone(data) : null;
+    };
+    async function look(now) {
+      if (stopped || looking || !subs.size) return;
+      if (!now && (document.hidden || Date.now() - last < 4000)) return;
+      looking = true;
+      last = Date.now();
+      try {
+        const rows = await ask(table().select("doc_id,rev:data->rev").eq("user_id", uid));
+        const revs = new Map((rows || []).map((r) => [r.doc_id, Number(r.rev) || 0]));
+        for (const [id, sub] of [...subs]) {
+          if (stopped) break;
+          if ((revs.get(id) || 0) === (seen.get(id) || 0)) continue;
+          const data = await one(id);
+          if (!stopped && subs.get(id) === sub) sub.onData(data, { confirmed: true });
+        }
+      } catch (e) { /* the next look tries again */ }
+      looking = false;
+    }
+    const wake = () => { look(false); };
+    const timer = setInterval(wake, 45000);
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    window.addEventListener("online", wake);
+    return {
+      kind: "cloud",
+      cas: true,
+      watch(id, onData, onError) {
+        const sub = { onData };
+        subs.set(id, sub);
+        again(() => one(id)).then(
+          (data) => { if (!stopped && subs.get(id) === sub) onData(data, { confirmed: true }); },
+          (err) => { if (subs.get(id) === sub) { subs.delete(id); onError(err); } });
+        return () => { if (subs.get(id) === sub) subs.delete(id); };
+      },
+      probe: (id) => again(() => one(id)),
+      readOnce: (id) => again(() => one(id)),
+      /* expect: the rev this copy was based on. 0 means "there was no such document"; null means "replace whatever is there". */
+      async write(id, data, expect) {
+        const at = new Date().toISOString();
+        if (expect == null) await ask(table().upsert({ user_id: uid, doc_id: id, data, updated_at: at }, { onConflict: "user_id,doc_id" }));
+        else if (!expect) {
+          const res = await table().insert({ user_id: uid, doc_id: id, data, updated_at: at });
+          if (res.error) throw String(res.error.code) === "23505" ? clash() : problem(res.error, res.status);
+        } else {
+          const rows = await ask(table().update({ data, updated_at: at }).eq("user_id", uid).eq("doc_id", id).eq("data->>rev", String(expect)).select("doc_id"));
+          if (!rows || !rows.length) throw clash();
+        }
+        seen.set(id, Number(data.rev) || 0);
+      },
+      async remove(id) {
+        await ask(table().delete().eq("user_id", uid).eq("doc_id", id));
+        seen.set(id, 0);
+      },
+      all: async () => ((await again(() => ask(table().select("doc_id,data").eq("user_id", uid)))) || []).filter((r) => r.data).map((r) => ({ id: r.doc_id, data: C.clone(r.data) })),
+      look: () => look(true),
+      stop() {
+        stopped = true;
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", wake);
+        window.removeEventListener("focus", wake);
+        window.removeEventListener("online", wake);
+        subs.clear();
+      },
+    };
+  }
+
+  /* ---------- the budget in memory, and keeping it in step with the store ---------- */
+  const Data = { store: null, sample: false, book: null, bookLoaded: false, months: Object.create(null), mstate: Object.create(null), entries: new Map(), recent: [], saveState: "idle", wroteOnce: false, lostBook: false, waiters: [] };
+
+  function entry(id) {
+    let e = Data.entries.get(id);
+    if (!e) { e = { rev: 0, base: null, baseRev: 0, force: false, loaded: false, dirty: false, writing: false, skipped: false, opening: null, unsub: null, err: null, tries: 0, slow: false, slowTimer: 0, retryTimer: 0, reviveTimer: 0 }; Data.entries.set(id, e); }
+    return e;
+  }
+  const memOf = (id) => (id === "book" ? Data.book : Data.months[id.slice(2)] || null);
+  function setMem(id, data) {
+    if (id === "book") { Data.book = data ? C.cleanBook(data) : null; Data.bookLoaded = true; return; }
+    const m = id.slice(2);
+    Data.months[m] = C.cleanMonth(data, m);
+    Data.mstate[m] = "ready";
+  }
+  function place(id, doc) {
+    if (id === "book") { Data.book = doc; Data.bookLoaded = true; return; }
+    Data.months[id.slice(2)] = doc;
+    Data.mstate[id.slice(2)] = "ready";
+  }
+  /* For a store that checks each save against the copy it was based on: remember that copy. */
+  function setBase(e, doc) {
+    if (!Data.store || !Data.store.cas) return;
+    e.base = doc ? JSON.stringify(doc) : null;
+    e.baseRev = doc ? Number(doc.rev) || 0 : 0;
+  }
+  function dropEntry(e) {
+    if (e.unsub) { try { e.unsub(); } catch (x) {} }
+    clearTimeout(e.slowTimer);
+    clearTimeout(e.retryTimer);
+    clearTimeout(e.reviveTimer);
+  }
+  function useStore(store, sample) {
+    for (const e of Data.entries.values()) dropEntry(e);
+    Data.entries = new Map();
+    Data.store = store;
+    Data.sample = !!sample;
+    Data.book = null;
+    Data.bookLoaded = false;
+    Data.months = Object.create(null);
+    Data.mstate = Object.create(null);
+    Data.recent = [];
+    Data.saveState = "idle";
+    Data.wroteOnce = false;
+    Data.lostBook = false;
+  }
+
+  /* Load a document and, for the account store, keep listening for changes made on another device. */
+  function openDoc(id) {
+    const e = entry(id);
+    const st = Data.store;
+    if (st.kind !== "cloud") {
+      if (!e.loaded) {
+        let data = null;
+        try { data = st.read(id); } catch (x) {}
+        e.loaded = true;
+        e.rev = (data && data.rev) || 0;
+        setMem(id, data);
+      }
+      return Promise.resolve();
+    }
+    if (e.opening) return e.opening;
+    e.opening = new Promise((resolve, reject) => {
+      if (e.loaded) resolve();
+      else e.slowTimer = setTimeout(() => { e.slow = true; emit(); }, 10000);
+      e.unsub = st.watch(id, (data, meta) => {
+        if (Data.store !== st) return;
+        if (!e.loaded) {
+          if (!meta.confirmed) return; /* wait for the store's own answer before trusting "nothing here" */
+          clearTimeout(e.slowTimer);
+          e.slow = false;
+          e.loaded = true;
+          e.rev = (data && data.rev) || 0;
+          setMem(id, data);
+          setBase(e, data ? memOf(id) : null);
+          resolve();
+          emit();
+          return;
+        }
+        if (e.dirty || e.writing) { e.skipped = true; return; }
+        takeRemote(id, e, data);
+      }, (err) => {
+        if (Data.store !== st) return;
+        clearTimeout(e.slowTimer);
+        e.unsub = null;
+        e.opening = null;
+        if (!e.loaded) reject(err);
+        if (err && (err.code === "revoked" || err.code === "not_granted")) S.lost = true;
+        else if (e.loaded) e.reviveTimer = setTimeout(() => { if (Data.store === st && Data.entries.get(id) === e && !e.unsub) openDoc(id); }, 30000);
+        emit();
+      });
+    });
+    e.opening.catch(() => {});
+    return e.opening;
+  }
+  const hasStored = (id) => { const cur = memOf(id); return !!cur && (id === "book" || cur.rev > 0); };
+  /* A change from another device. Older copies that arrive late are ignored by their rev. */
+  function takeRemote(id, e, data) {
+    if (data == null) { if (hasStored(id)) confirmGone(id, e); return; }
+    const rev = Number(data.rev) || 0;
+    if (rev < e.rev) return;
+    e.rev = rev;
+    const next = id === "book" ? C.cleanBook(data) : C.cleanMonth(data, id.slice(2));
+    setBase(e, next);
+    const cur = memOf(id);
+    if (cur && JSON.stringify(cur) === JSON.stringify(next)) return;
+    place(id, next);
+    emit();
+  }
+  async function confirmGone(id, e) {
+    const st = Data.store;
+    let data;
+    try { data = await st.readOnce(id); } catch (x) { return; }
+    if (Data.store !== st || e.dirty || e.writing) return;
+    if (data != null) { takeRemote(id, e, data); return; }
+    e.rev = 0;
+    setBase(e, null);
+    if (id === "book") Data.book = null; else Data.months[id.slice(2)] = C.emptyMonth(id.slice(2));
+    emit();
+  }
+  async function reconcile(id, e) {
+    const st = Data.store;
+    if (st.kind !== "cloud") return;
+    let data;
+    try { data = await st.readOnce(id); } catch (x) { return; }
+    if (Data.store !== st || e.dirty || e.writing || data == null) return;
+    takeRemote(id, e, data);
+  }
+  /* Another device saved this document first. Fetch what it saved and put this device's changes on top of it. */
+  async function rebase(id, e, st) {
+    let raw;
+    try { raw = await st.readOnce(id); } catch (x) { return "failed"; }
+    if (Data.store !== st) return "failed";
+    const mine = memOf(id);
+    if (!mine) return "again";
+    const gone = raw == null;
+    const base = e.base ? JSON.parse(e.base) : null;
+    if (id === "book" && (gone || !base)) {
+      /* erased on another device, or started on two devices at once: what is stored now is the budget */
+      Data.lostBook = true;
+      e.dirty = false;
+      if (gone) { e.rev = 0; setBase(e, null); place(id, null); toast("This budget was erased on another device."); }
+      else { const theirs = C.cleanBook(raw); e.rev = theirs.rev; setBase(e, theirs); place(id, theirs); }
+      emit();
+      return "done";
+    }
+    const clean = (d) => (id === "book" ? C.cleanBook(d) : C.cleanMonth(d, id.slice(2)));
+    const theirs = clean(raw);
+    const merged = clean(C.merge3(base, mine, theirs));
+    setBase(e, gone ? null : theirs);
+    const bare = (d) => { const c = C.clone(d); delete c.rev; return JSON.stringify(c); };
+    if (!gone && bare(merged) === bare(theirs)) { e.rev = theirs.rev; place(id, theirs); emit(); return "done"; }
+    merged.rev = e.rev = Math.max(Date.now(), (theirs.rev || 0) + 1, (mine.rev || 0) + 1);
+    place(id, merged);
+    emit();
+    return "again";
+  }
+
+  /* Save a document after changing it in memory. Writes to one document go out one at a time, latest state last. */
+  function putDoc(id) {
+    const e = entry(id);
+    const cur = memOf(id);
+    e.rev = Math.max(Date.now(), (e.rev || 0) + 1);
+    if (cur) cur.rev = e.rev;
+    e.loaded = true;
+    e.dirty = true;
+    flush(id).catch((err) => { e.writing = false; e.err = err || new Error("save failed"); saveTick(); });
+    emit();
+  }
+  async function flush(id) {
+    const e = entry(id);
+    if (e.writing) return;
+    clearTimeout(e.retryTimer);
+    e.writing = true;
+    saveTick();
+    const st = Data.store;
+    let failed = null;
+    let rebased = 0;
+    while (e.dirty && !failed) {
+      e.dirty = false;
+      const cur = memOf(id);
+      try {
+        const sent = cur ? C.clone(cur) : null;
+        if (sent) await st.write(id, sent, e.force ? null : e.baseRev); else await st.remove(id);
+        if (Data.store !== st) return;
+        setBase(e, sent);
+        e.force = false;
+        Data.wroteOnce = true;
+        e.err = null;
+        e.tries = 0;
+      } catch (err) {
+        if (Data.store !== st) return;
+        if (err && err.code === "conflict" && rebased++ < 4) {
+          const how = await rebase(id, e, st);
+          if (Data.store !== st) return;
+          if (how === "again") e.dirty = true;
+          if (how !== "failed") continue;
+        }
+        e.dirty = true;
+        failed = err || new Error("save failed");
+      }
+    }
+    e.writing = false;
+    if (failed) saveFailed(id, e, failed);
+    else if (e.skipped) { e.skipped = false; reconcile(id, e); }
+    saveTick();
+  }
+  function saveFailed(id, e, err) {
+    const code = err.code || err.name || "";
+    /* A signed-in viewer whose access is view-only can read but not save: keep their budget in this browser instead. */
+    if (Data.store.kind === "cloud" && code === "invalid_argument" && !Data.wroteOnce) { keepOnThisDevice(); return; }
+    e.err = err;
+    e.tries++;
+    if (code === "revoked" || code === "not_granted") S.lost = true;
+    const final = ["quota_exceeded", "invalid_argument", "revoked", "not_granted", "denied", "too_large", "not_set_up", "QuotaExceededError", "SecurityError"].includes(code);
+    if (!final) e.retryTimer = setTimeout(() => flush(id).catch(() => {}), Math.min(30000, 2000 * Math.pow(2, e.tries - 1)));
+  }
+  function saveTick() {
+    let state = "idle";
+    for (const e of Data.entries.values()) {
+      if (e.err) { state = "error"; break; }
+      if (e.dirty || e.writing) state = "saving";
+    }
+    if (state !== Data.saveState) { Data.saveState = state; emit(); }
+    if (state === "idle" && Data.waiters.length) { const w = Data.waiters; Data.waiters = []; for (const f of w) f(); }
+  }
+  const settled = () => (Data.saveState === "idle" ? Promise.resolve() : new Promise((r) => Data.waiters.push(r)));
+  /* Give writes already on their way a few seconds to land before doing something sweeping. */
+  const quiet = () => Promise.race([settled(), sleep(6000)]);
+  function saveErrorText() {
+    let code = "";
+    for (const e of Data.entries.values()) if (e.err) { code = e.err.code || e.err.name || ""; break; }
+    if (code === "quota_exceeded" || code === "QuotaExceededError") return "There's no room left to save. Make a backup, then remove months you no longer need or start over.";
+    if (code === "revoked" || code === "not_granted") return "This page lost its connection to your saved budget. Copy a backup now, then reload the page.";
+    if (code === "invalid_argument") return "Your last change couldn't be saved. Copy a backup now so nothing is lost, then reload the page.";
+    if (code === "denied") return "Your sign-in has ended, so your last change wasn't saved. Copy a backup now, then sign out and sign in again.";
+    if (code === "too_large") return "That change made this month too big to save. Copy a backup now, then delete entries you no longer need.";
+    if (code === "not_set_up") return "This site's database isn't ready, so nothing can be saved yet. Tell whoever runs the site.";
+    return "Your last change hasn't been saved yet. This page keeps trying while it's open. Check your connection.";
+  }
+
+  function touch(m) {
+    const r = Data.recent;
+    const i = r.indexOf(m);
+    if (i >= 0) r.splice(i, 1);
+    r.unshift(m);
+    while (r.length > 14) {
+      const old = r[r.length - 1];
+      const e = Data.entries.get("m-" + old);
+      if (old === S.ui.m || (e && (e.dirty || e.writing || e.err))) break;
+      r.pop();
+      if (e) { dropEntry(e); Data.entries.delete("m-" + old); }
+      delete Data.months[old];
+      delete Data.mstate[old];
+    }
+  }
+  /* True once the month's receipts are in memory. Starts fetching them if they aren't. */
+  function needMonth(m) {
+    if (Data.mstate[m] === "ready") { touch(m); return true; }
+    if (!Data.mstate[m]) {
+      Data.mstate[m] = "loading";
+      openDoc("m-" + m).then(null, () => { if (Data.mstate[m] === "loading") { Data.mstate[m] = "error"; emit(); } });
+      if (Data.mstate[m] === "ready") { touch(m); return true; }
+    }
+    return false;
+  }
+  async function ensureMonth(m) {
+    if (Data.mstate[m] === "error") delete Data.mstate[m];
+    if (needMonth(m)) return;
+    await openDoc("m-" + m);
+    if (Data.mstate[m] !== "ready") throw new Error("month not ready");
+  }
+  async function exportAll(store) {
+    const docs = await (store || Data.store).all();
+    let book = null;
+    const months = [];
+    for (const x of docs) {
+      if (x.id === "book") book = C.cleanBook(x.data);
+      else if (/^m-\d{4}-\d{2}$/.test(x.id)) months.push(C.cleanMonth(x.data, x.id.slice(2)));
+    }
+    return { book, months };
+  }
+
+  /* ---------- what the page is doing ---------- */
+  const blankReceipt = (date) => ({ id: "", m0: "", date: date || today(), store: "", amt: "", cat: "", split: false, lines: [{ cat: "", amt: "" }, { cat: "", amt: "" }], refund: false, memo: "" });
+  const blankIncome = (date) => ({ id: "", m0: "", date: date || today(), src: "", amt: "", memo: "" });
+  const S = {
+    mode: "boot",      /* boot | wait (looking in the account) | stuck (can't reach it) | sample | mine */
+    gate: null,        /* with the sample: "checking" (still looking for a saved budget) or "start" */
+    slow: false,
+    busy: "",          /* set while everything is being erased, restored or moved */
+    target: null,      /* the store a new budget will be written to */
+    cloud: null,
+    offerMove: false,  /* the budget is in this browser and the account is empty */
+    localExtra: false, /* the account holds the budget and this browser has another one */
+    lost: false,
+    acct: null,        /* on a site with accounts: who is signed in, and whether sign-in could load */
+    stuck: "",         /* why the account couldn't be opened */
+    site: "",          /* what is wrong with this site's account settings, if anything */
+    /* ui is what survives a reload of the page: which view, which month, and anything half typed */
+    ui: { view: "budget", m: "", sampleMonth: false, back: "receipts", fcat: "", fq: "", rd: null, nd: null, moveLater: false },
+  };
+  const Local = makeLocalStore();
+
+  let started = false;
+  function start(saved) {
+    if (started) return;
+    started = true;
+    if (saved && typeof saved === "object") {
+      if (VIEWS.includes(saved.view)) S.ui.view = saved.view;
+      if (C.isMonth(saved.m)) { S.ui.m = saved.m; S.ui.sampleMonth = !!saved.sampleMonth; }
+      if (VIEWS.includes(saved.back)) S.ui.back = saved.back;
+      if (typeof saved.fcat === "string") S.ui.fcat = saved.fcat;
+      if (typeof saved.fq === "string") S.ui.fq = saved.fq;
+      if (saved.rd && typeof saved.rd === "object" && Array.isArray(saved.rd.lines)) S.ui.rd = Object.assign(blankReceipt(), saved.rd);
+      if (saved.nd && typeof saved.nd === "object") S.ui.nd = Object.assign(blankIncome(), saved.nd);
+    }
+    if (!S.ui.rd) S.ui.rd = blankReceipt();
+    if (!S.ui.nd) S.ui.nd = blankIncome();
+    bind();
+    const h = (location.hash || "").slice(1);
+    if (VIEWS.includes(h)) S.ui.view = h;
+    boot();
+    emit();
+  }
+
+  /* Decide where this person's budget lives. Inside Claude, the account is asked first; it can take a while to answer,
+     so the page shows something useful meanwhile and switches over once it knows. */
+  function boot() {
+    const hint = Local.flag("hint");
+    const here = !!Local.read("book");
+    if (!inRuntime) {
+      if (Site) { bootAccount(hint, here); return; }
+      S.target = Local;
+      if (here) adopt(Local); else showSample("start");
+      return;
+    }
+    if (hint === "cloud") S.mode = "wait";
+    else if (here) adopt(Local);
+    else showSample("checking");
+    let answered = false;
+    const timer = setTimeout(() => {
+      if (answered) return;
+      S.slow = true;
+      if (S.mode === "sample" && S.gate === "checking") { S.target = Local; S.gate = "start"; }
+      emit();
+    }, 5000);
+    resolveCloud().then((c) => c, () => null).then((cloud) => {
+      answered = true;
+      clearTimeout(timer);
+      S.slow = false;
+      return cloud ? cloudReady(cloud) : cloudAbsent();
+    }).then(emit, emit);
+  }
+  async function resolveCloud() {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return null;
+    const uid = await user.id();
+    if (!uid) return null;
+    let can = null;
+    try { can = await user.can("data.write"); } catch (e) {}
+    if (can === false) return null;
+    return makeCloudStore(db, uid);
+  }
+  function cloudAbsent() {
+    if (S.mode === "wait") { if (Local.read("book")) return adopt(Local); S.mode = "stuck"; }
+    else if (S.mode === "sample") { S.target = Local; S.gate = "start"; }
+  }
+  async function cloudReady(cloud) {
+    S.cloud = cloud;
+    const slow = setTimeout(() => { S.slow = true; emit(); }, 10000);
+    let found;
+    let failed = false;
+    try { found = await cloud.probe("book"); } catch (e) { failed = true; }
+    clearTimeout(slow);
+    S.slow = false;
+    if (failed) { S.cloud = null; return cloudAbsent(); }
+    const here = !!Local.read("book");
+    if (found) {
+      const wasHere = S.mode === "mine";
+      S.localExtra = here;
+      S.offerMove = false;
+      Local.flag("hint", "cloud");
+      await adopt(cloud);
+      if (wasHere) toast("Showing the budget saved to your Claude account.");
+    } else if (S.mode === "mine") {
+      S.offerMove = true;
+    } else if (here) {
+      S.offerMove = true;
+      await adopt(Local);
+    } else {
+      S.target = cloud;
+      if (S.mode === "sample") S.gate = "start"; else showSample("start");
+    }
+  }
+
+  function showSample(gate) {
+    const s = C.sample(new Date());
+    const docs = { book: s.book };
+    for (const m of Object.keys(s.months)) docs["m-" + m] = s.months[m];
+    useStore(makeMemStore(docs), true);
+    openDoc("book");
+    S.mode = "sample";
+    S.gate = gate;
+    if (!S.ui.sampleMonth || !C.isMonth(S.ui.m)) { S.ui.m = s.open; S.ui.sampleMonth = true; }
+    resetDrafts();
+    emit();
+  }
+  /* Show the person's own budget from a store that is known to hold one. */
+  async function adopt(store) {
+    useStore(store, false);
+    S.mode = "mine";
+    S.gate = null;
+    S.target = store;
+    if (S.ui.sampleMonth || !C.isMonth(S.ui.m)) { S.ui.m = thisMonth(); S.ui.sampleMonth = false; resetDrafts(); }
+    emit();
+    try { await openDoc("book"); } catch (e) { if (Data.store === store) { S.mode = "stuck"; emit(); } return; }
+    if (Data.store !== store) return;
+    if (!Data.book) showSample("start");
+    emit();
+  }
+  /* Start writing a new budget (a fresh one, or one read from a backup) to the target store. */
+  function beginMine(book, months, replace) {
+    const store = S.target || Local;
+    useStore(store, false);
+    S.mode = "mine";
+    S.gate = null;
+    S.ui.m = thisMonth();
+    S.ui.sampleMonth = false;
+    resetDrafts();
+    for (const md of months || []) {
+      Data.months[md.m] = md;
+      Data.mstate[md.m] = "ready";
+      entry("m-" + md.m).force = !!replace;
+      putDoc("m-" + md.m);
+      if (store.kind === "cloud") openDoc("m-" + md.m);
+    }
+    Data.book = book;
+    Data.bookLoaded = true;
+    entry("book").force = !!replace;
+    putDoc("book");
+    if (store.kind === "cloud") openDoc("book");
+    Local.flag("hint", store.kind === "cloud" ? "cloud" : "local");
+    emit();
+  }
+  /* Replace everything with a backup: write the backup, then remove months the backup doesn't have. */
+  async function replaceAll(book, months) {
+    const store = Data.sample ? S.target || Local : Data.store;
+    S.busy = "Restoring your backup\u2026";
+    emit();
+    if (!Data.sample) await quiet();
+    let old = [];
+    try { old = (await store.all()).map((x) => x.id); } catch (e) {}
+    S.target = store;
+    S.busy = "";
+    beginMine(book, months, true);
+    const keep = new Set(months.map((md) => "m-" + md.m));
+    for (const id of old) if (/^m-/.test(id) && !keep.has(id)) { try { await store.remove(id); } catch (e) {} }
+  }
+  async function wipeAll() {
+    const store = Data.store;
+    S.busy = "Erasing your budget\u2026";
+    emit();
+    await quiet();
+    let ids = [];
+    try { ids = (await store.all()).map((x) => x.id); } catch (e) {}
+    useStore(store, false);
+    for (const id of ids.filter((x) => x !== "book").concat("book")) { try { await store.remove(id); } catch (e) {} }
+    S.target = store;
+    S.offerMove = false;
+    S.busy = "";
+    showSample("start");
+  }
+  function keepOnThisDevice() {
+    const book = Data.book;
+    const months = Object.keys(Data.months).filter((m) => Data.mstate[m] === "ready").map((m) => Data.months[m]);
+    S.cloud = null;
+    S.target = Local;
+    const m = S.ui.m;
+    beginMine(book, months.filter((d) => d.r.length || Object.keys(d.o).length));
+    S.ui.m = m;
+    toast("Your access here is view-only, so your budget is being kept in this browser instead.");
+  }
+  /* Copy the budget from this browser into the account, then use the account from now on. */
+  async function moveToAccount() {
+    const cloud = S.cloud;
+    if (!cloud || Data.store.kind !== "local" || S.busy) return;
+    S.busy = "Moving your budget to " + acctName() + "\u2026";
+    emit();
+    await quiet();
+    let there;
+    try { there = await cloud.probe("book"); } catch (e) { S.busy = ""; emit(); toast("Couldn't reach " + acctName() + ". Try again in a moment."); return; }
+    S.busy = "";
+    if (there) { S.localExtra = true; S.offerMove = false; Local.flag("hint", "cloud"); await adopt(cloud); toast("Your account already had a budget, so that one is showing."); return; }
+    const all = await exportAll(Local);
+    if (!all.book) { emit(); return; }
+    const m = S.ui.m;
+    S.target = cloud;
+    S.offerMove = false;
+    /* the categories go first: if the account turns out to hold a budget after all, the receipts stay where they are */
+    beginMine(all.book, []);
+    S.ui.m = m;
+    await quiet();
+    if (Data.store !== cloud) return;
+    if (Data.lostBook) { S.localExtra = true; toast("Your account already had a budget, so that one is showing."); emit(); return; }
+    for (const md of all.months) { place("m-" + md.m, md); putDoc("m-" + md.m); openDoc("m-" + md.m); }
+    await quiet();
+    if (Data.store === cloud && Data.saveState === "idle" && !Data.lostBook) { for (const x of Local.all()) Local.remove(x.id); toast("Moved. Your budget now follows you to any device."); }
+  }
+  function resetDrafts() {
+    S.ui.rd = blankReceipt();
+    S.ui.nd = blankIncome();
+    S.ui.fcat = "";
+    $("rf")._sig = null;
+    $("nf")._sig = null;
+    $("fl-cat")._sig = null;
+  }
+
+  /* ---------- small pieces of interface ---------- */
+  let toastTimer = 0;
+  function toast(text) {
+    const t = $("toast");
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+  }
+  const dlg = $("dlg");
+  function openDialog({ title, body, actions, onClose }) {
+    $("dlg-title").textContent = title;
+    const b = $("dlg-body");
+    b.replaceChildren();
+    add(b, [body]);
+    const f = $("dlg-foot");
+    f.replaceChildren();
+    add(f, [actions || []]);
+    f.hidden = !(actions && actions.length);
+    dlg._onClose = onClose || null;
+    if (!dlg.open) dlg.showModal();
+    b.scrollTop = 0;
+    return (dlg._token = {});
+  }
+  function shut() { if (dlg.open) dlg.close(); }
+  const cancelBtn = (label) => el("button", { type: "button", class: "btn", onclick: shut }, label || "Cancel");
+  function ask({ title, text, yes, danger, no }) {
+    return new Promise((resolve) => {
+      let answer = false;
+      const ok = el("button", { type: "button", class: "btn " + (danger ? "danger" : "primary"), onclick: () => { answer = true; shut(); } }, yes);
+      openDialog({ title, body: [].concat(text).map((t) => (typeof t === "string" ? el("p", null, t) : t)), actions: [ok, cancelBtn(no)], onClose: () => resolve(answer) });
+    });
+  }
+  function fail(box, msg, field) {
+    box.textContent = msg;
+    box.hidden = false;
+    if (field) field.focus();
+    return false;
+  }
+  const tip = $("tip");
+  function showTip(t, x) {
+    tip.replaceChildren(el("b", null, t.dataset.tv), el("span", null, t.dataset.tn), el("span", null, t.dataset.ts));
+    tip.hidden = false;
+    const r = t.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    const left = Math.max(8, Math.min(window.innerWidth - w - 8, (x == null ? r.left + r.width / 2 : x) - w / 2));
+    let top = r.top - tip.offsetHeight - 6;
+    if (top < 44) top = r.bottom + 6;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+
+  /* ---------- accounts: only on a site that has been given a database to keep them in ---------- */
+  const LIB = { src: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js", sri: "sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" };
+  const SITE_NOTES = {
+    half: "Accounts aren't switched on for this site yet. Its settings file, config.js, needs both the project address and the publishable key.",
+    url: "Accounts aren't switched on for this site yet. The project address in config.js should look like https://abcdefgh.supabase.co.",
+    broken: "Accounts aren't switched on for this site. Its settings file, config.js, has a typing mistake in it: check that both values sit inside quotation marks.",
+    secret: "Accounts are switched off. This site's settings file holds a secret key, and a secret key must never be on a web page. Whoever runs the site: put the publishable key in config.js instead, then make a new secret key in Supabase, because the old one has been public.",
+  };
+  let Site = null; /* { url, key } once this site is known to have accounts */
+  let sb = null;   /* the connection to the account service */
+  let ownAuth = 0; /* above zero while this page itself is signing someone in or out, so it doesn't react to its own doing */
+  const acctName = () => (S.acct ? "your account" : "your Claude account");
+  const siteHere = () => location.origin + location.pathname.replace(/index\.html$/i, "");
+  const offline = (e) => !!e && (e.name === "AuthRetryableFetchError" || !e.status);
+
+  /* The site's two settings. A secret key is refused outright: anything on a web page is public. */
+  function readSite(raw) {
+    const url = raw && typeof raw.supabaseUrl === "string" ? raw.supabaseUrl.trim() : "";
+    const key = raw && typeof raw.supabaseKey === "string" ? raw.supabaseKey.trim() : "";
+    if (!url && !key) return null;
+    if (!url || !key) return { problem: "half" };
+    let u;
+    try { u = new URL(url); } catch (e) { return { problem: "url" }; }
+    const local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
+    if (u.protocol !== "https:" && !(local && u.protocol === "http:")) return { problem: "url" };
+    let role = "";
+    const parts = key.split(".");
+    if (parts.length === 3) { try { role = String(JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))).role || ""); } catch (e) {} }
+    if (/^sb_secret_/i.test(key) || role === "service_role" || role === "supabase_admin") return { problem: "secret" };
+    return { url: u.origin, key };
+  }
+  /* The settings live in config.js beside this page. A copy is remembered, so a return visit doesn't wait for the file
+     and still knows the site has accounts when the network is down. */
+  function loadSite() {
+    if (inRuntime) return Promise.resolve();
+    try { const kept = readSite(JSON.parse(Local.flag("site") || "null")); if (kept && kept.url) Site = kept; } catch (e) {}
+    return new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = "config.js?t=" + Math.floor(Date.now() / 60000);
+      s.onload = () => {
+        const raw = window.CARRY_IT_FORWARD;
+        const got = raw === undefined ? { problem: "broken" } : readSite(raw);
+        if (got && got.url) { Local.flag("site", JSON.stringify({ supabaseUrl: got.url, supabaseKey: got.key })); if (!Site) Site = got; }
+        else { Local.flag("site", null); if (got && !Site) S.site = got.problem; }
+        resolve();
+      };
+      s.onerror = () => resolve();
+      document.head.append(s);
+      if (Site) resolve(); else setTimeout(resolve, 6000);
+    });
+  }
+  let libWait = null;
+  function loadLibrary() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    if (libWait) return libWait;
+    libWait = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      const done = (ok) => {
+        clearTimeout(timer);
+        if (ok && window.supabase && window.supabase.createClient) { resolve(); return; }
+        s.remove();
+        libWait = null;
+        reject(new Error("sign-in library"));
+      };
+      const timer = setTimeout(() => done(false), 20000);
+      s.src = LIB.src;
+      s.integrity = LIB.sri;
+      s.crossOrigin = "anonymous";
+      s.onload = () => done(true);
+      s.onerror = () => done(false);
+      document.head.append(s);
+    });
+    return libWait;
+  }
+
+  function bootAccount(hint, here) {
+    S.acct = { user: null, down: false, ready: false, note: "", pass: "", fresh: false };
+    if (hint === "cloud") S.mode = "wait";
+    else if (here) adopt(Local);
+    else showSample("checking");
+    connectAccount();
+  }
+  /* Load the sign-in service, follow an emailed link if the page was opened from one, and see who is signed in. */
+  async function connectAccount() {
+    const a = S.acct;
+    a.down = false;
+    const slow = setTimeout(() => { S.slow = true; emit(); }, 5000);
+    let user = null;
+    let failed = false;
+    try {
+      await loadLibrary();
+      if (!sb) {
+        sb = window.supabase.createClient(Site.url, Site.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "implicit", storageKey: KEY + "auth" } });
+        sb.auth.onAuthStateChange((event, session) => { setTimeout(() => authChanged(session), 0); });
+      }
+      user = await openLink();
+      if (!user) {
+        const res = await sb.auth.getSession();
+        user = res.data && res.data.session ? res.data.session.user : null;
+        if (!user && res.error && offline(res.error)) failed = true;
+      }
+    } catch (e) { failed = true; }
+    clearTimeout(slow);
+    S.slow = false;
+    if (failed) {
+      a.down = true;
+      if (S.mode === "wait") { S.stuck = "unavailable"; S.mode = "stuck"; } else if (S.mode === "sample") S.gate = "start";
+      a.ready = true;
+      emit();
+      return;
+    }
+    if (user) await enterAccount(user); else signedOut();
+    a.ready = true;
+    afterLink();
+    emit();
+  }
+  /* Sign-in changed somewhere other than this page's own buttons: another tab, or a sign-in that ran out. */
+  function authChanged(session) {
+    const a = S.acct;
+    if (!a || !a.ready || ownAuth) return;
+    const uid = session && session.user ? session.user.id : null;
+    if (uid === (a.user ? a.user.id : null)) return;
+    if (uid) enterAccount(session.user); else leaveAccount("You've been signed out.");
+  }
+  async function enterAccount(user) {
+    if (S.cloud && S.cloud.stop) S.cloud.stop();
+    const store = makeAccountStore(sb, user.id);
+    S.acct.user = { id: user.id, email: user.email || "" };
+    S.acct.down = false;
+    S.cloud = store;
+    S.stuck = "";
+    S.offerMove = false;
+    S.localExtra = false;
+    if (S.mode === "stuck" || (S.mode === "mine" && Data.store.kind === "cloud")) { S.mode = "wait"; emit(); }
+    let found = null;
+    let failed = null;
+    try { found = await store.probe("book"); } catch (e) { failed = e || new Error("failed"); }
+    if (S.cloud !== store) return;
+    if (failed) { S.stuck = failed.code || "unavailable"; S.mode = "stuck"; emit(); return; }
+    const here = !!Local.read("book");
+    if (found) { S.localExtra = here; Local.flag("hint", "cloud"); await adopt(store); }
+    else if (S.mode === "mine" && Data.store.kind === "local") S.offerMove = true;
+    else if (here) { S.offerMove = true; await adopt(Local); }
+    else { S.target = store; if (S.mode === "sample") S.gate = "start"; else showSample("start"); }
+    emit();
+  }
+  function signedOut() {
+    S.acct.user = null;
+    S.cloud = null;
+    if (S.mode === "wait" || S.mode === "stuck") { Local.flag("hint", null); if (Local.read("book")) adopt(Local); else showSample("start"); }
+    else if (S.mode === "sample") S.gate = "start";
+  }
+  function leaveAccount(note) {
+    if (S.cloud && S.cloud.stop) S.cloud.stop();
+    S.cloud = null;
+    S.acct.user = null;
+    S.acct.down = false;
+    S.offerMove = false;
+    S.localExtra = false;
+    S.stuck = "";
+    S.busy = "";
+    Local.flag("hint", null);
+    shut();
+    if (Local.read("book")) adopt(Local); else showSample("start");
+    if (S.ui.view === "receipt" || S.ui.view === "income" || S.ui.view === "receipts") nav("budget");
+    if (note) toast(note);
+    emit();
+  }
+  async function signOut() {
+    if (!S.acct || !S.acct.user || !sb || S.busy) return;
+    if (Data.saveState === "saving") await quiet();
+    if (Data.store.kind === "cloud" && Data.saveState !== "idle" && !(await ask({ title: "Sign out before your last change is saved?", text: "Your last change hasn't reached your account yet. If you sign out now, it's lost.", yes: "Sign out anyway", danger: true }))) return;
+    ownAuth++;
+    try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+    ownAuth--;
+    leaveAccount("Signed out.");
+  }
+
+  /* A link from an email that already carries a sign-in is used here. One that still has to be checked waits for a button. */
+  async function openLink() {
+    const l = Link;
+    if (!l || l.kind === "hash") return null;
+    Link = null;
+    if (l.kind === "error") { S.acct.note = "link"; return null; }
+    const res = await sb.auth.setSession({ access_token: l.at, refresh_token: l.rt });
+    const user = res.data && res.data.session ? res.data.session.user : null;
+    if (res.error || !user) { S.acct.note = "link"; return null; }
+    if (l.type === "recovery") S.acct.pass = "reset"; else S.acct.fresh = true;
+    return user;
+  }
+  function afterLink() {
+    const a = S.acct;
+    if (a.note) { a.note = ""; openAuth("expired"); }
+    else if (a.pass) { a.pass = ""; openPassword("reset"); }
+    else if (Link && Link.kind === "hash") { if (Link.type === "recovery") openPassword("hash"); else openConfirm(); }
+    else if (a.fresh) { a.fresh = false; if (a.user && S.mode === "sample" && S.gate === "start") openStart(); }
+  }
+
+  function authText(error) {
+    const code = String((error && error.code) || "");
+    const name = String((error && error.name) || "");
+    const status = Number(error && error.status) || 0;
+    const msg = String((error && error.message) || "");
+    if (/error sending/i.test(msg)) return "The email couldn't be sent. Whoever runs this site needs to check its email settings.";
+    if (name === "AuthRetryableFetchError" || (!code && (!status || status >= 500))) return "Couldn't reach the sign-in service. Check your connection and try again.";
+    switch (code) {
+      case "invalid_credentials": return "That email and password don't match an account here. Check both, or use Forgot password.";
+      case "email_not_confirmed": return "This account's email hasn't been confirmed yet. Open the link in the confirmation email, then sign in.";
+      case "user_already_exists":
+      case "email_exists": return "That email already has an account here. Sign in instead, or reset the password.";
+      case "weak_password": return "That password is too easy to guess for this site. Try a longer one.";
+      case "same_password": return "That's the password you already have. Choose a different one.";
+      case "email_address_invalid":
+      case "validation_failed": return "That email address wasn't accepted. Check it for typing mistakes.";
+      case "email_address_not_authorized": return "This site can't send email to that address yet. Whoever runs it needs to finish its email settings.";
+      case "signup_disabled":
+      case "email_provider_disabled": return "New accounts are switched off on this site. Ask whoever runs it.";
+      case "over_email_send_rate_limit": return "An email was asked for a moment ago. Wait a minute or two, then try again.";
+      case "over_request_rate_limit": return "Too many tries just now. Wait a few minutes, then try again.";
+      case "otp_expired":
+      case "otp_disabled": return "That link has expired or was already used. Send yourself a new one.";
+      case "session_not_found":
+      case "session_expired":
+      case "refresh_token_not_found":
+      case "refresh_token_already_used":
+      case "user_not_found": return "Your sign-in has ended. Sign in again.";
+      case "user_banned": return "This account has been switched off. Ask whoever runs the site.";
+      case "captcha_failed": return "This site asks for a check this page can't do. Whoever runs it needs to turn off CAPTCHA protection.";
+    }
+    if (name === "AuthSessionMissingError") return "Your sign-in has ended. Sign in again.";
+    if (name === "AuthWeakPasswordError") return "That password is too easy to guess for this site. Try a longer one.";
+    if (status === 401 && /api key/i.test(msg)) return "This site's settings aren't right: its key wasn't accepted. Tell whoever runs the site.";
+    if (status === 429) return "Too many tries just now. Wait a few minutes, then try again.";
+    return "That didn't work" + (code ? " (" + code + ")" : "") + ". Try again in a moment.";
+  }
+  function passwordBox(id, fresh) {
+    const input = el("input", { id, type: "password", autocomplete: fresh ? "new-password" : "current-password", autocapitalize: "none", spellcheck: "false", maxlength: "200" });
+    const show = el("button", { type: "button", class: "linkbtn", "aria-pressed": "false", "aria-label": "Show password" }, "Show");
+    show.addEventListener("click", () => {
+      const on = input.type === "password";
+      input.type = on ? "text" : "password";
+      show.textContent = on ? "Hide" : "Show";
+      show.setAttribute("aria-pressed", String(on));
+    });
+    return { input, row: el("div", { class: "pw" }, input, show) };
+  }
+  /* mode: "in" sign in, "up" create an account, "forgot" ask for a reset link; "sent", "confirm" and "expired" are the notes that follow */
+  function openAuth(mode, keep) {
+    if (!S.acct) return;
+    if (!sb) { toast("Sign-in isn't loading. Check your connection, then try again."); return; }
+    if (mode === "sent" || mode === "confirm" || mode === "expired") {
+      const body = mode === "sent"
+        ? [el("p", null, "If ", el("b", null, keep), " has an account here, a link to reset its password is on its way. It can take a minute or two, and it may land in spam."), el("p", null, "Open the link on any device. It brings you back here to choose a new password.")]
+        : mode === "confirm"
+          ? [el("p", null, "A confirmation link is on its way to ", el("b", null, keep), ". Open it to finish creating your account. It can take a minute or two, and it may land in spam.")]
+          : [el("p", null, "That link didn't work. Links in this site's emails work once, and stop working after a while."), el("p", null, "If you were resetting your password, send yourself a new link.")];
+      const more = mode === "confirm" ? null : el("button", { type: "button", class: "btn primary", onclick: () => openAuth("forgot", keep) }, mode === "sent" ? "Send it again" : "Send a new link");
+      openDialog({ title: mode === "expired" ? "That link has expired" : "Check your email", body, actions: [more, cancelBtn("Close")] });
+      return;
+    }
+    const email = el("input", { id: "au-email", type: "email", inputmode: "email", autocomplete: mode === "in" ? "username" : "email", autocapitalize: "none", spellcheck: "false", maxlength: "254", value: keep || "" });
+    const pw = mode === "forgot" ? null : passwordBox("au-pass", mode === "up");
+    const err = el("p", { class: "err", role: "alert", hidden: true });
+    const label = mode === "up" ? "Create account" : mode === "in" ? "Sign in" : "Send reset link";
+    const go = el("button", { type: "submit", class: "btn primary", form: "au-form" }, label);
+    const swap = (to, text) => el("button", { type: "button", class: "linkbtn", onclick: () => openAuth(to, email.value.trim()) }, text);
+    const form = el("form", { id: "au-form", novalidate: true },
+      mode === "up" ? el("p", null, "Your email is your sign-in name. It's also where a reset link goes if you ever forget your password.") : null,
+      mode === "forgot" ? el("p", null, "Enter the email you signed up with. You'll be sent a link that opens this site and lets you choose a new password.") : null,
+      el("div", { class: "f" }, el("label", { for: "au-email" }, "Email"), email),
+      pw ? el("div", { class: "f" }, el("label", { for: "au-pass" }, mode === "up" ? "Password (8 characters or more)" : "Password"), pw.row) : null,
+      err,
+      el("div", { class: "swap" }, mode === "in" ? [swap("forgot", "Forgot password?"), swap("up", "Create an account")] : swap("in", mode === "up" ? "I already have an account" : "Back to sign in")),
+      mode === "up" ? el("p", { class: "fine" }, "Your budget is kept in this site's database. Other people with accounts here can't see it. Whoever runs the site looks after the database and is able to open it.") : null);
+    let token = null;
+    form.addEventListener("input", () => { err.hidden = true; });
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (go.disabled) return;
+      const addr = email.value.trim();
+      const word = pw ? pw.input.value : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) return fail(err, "Enter your email address, like name@example.com.", email);
+      if (mode === "up" && word.length < 8) return fail(err, "Choose a password of at least 8 characters.", pw.input);
+      if (mode === "in" && !word) return fail(err, "Enter your password.", pw.input);
+      go.disabled = true;
+      go.textContent = "One moment\u2026";
+      let res;
+      ownAuth++;
+      try {
+        if (mode === "in") res = await sb.auth.signInWithPassword({ email: addr, password: word });
+        else if (mode === "up") res = await sb.auth.signUp({ email: addr, password: word, options: { emailRedirectTo: siteHere() } });
+        else res = await sb.auth.resetPasswordForEmail(addr, { redirectTo: siteHere() });
+      } catch (e) { res = { error: e || new Error("failed") }; }
+      ownAuth--;
+      const session = res.data && res.data.session;
+      const user = res.data && res.data.user;
+      if (session && session.user) {
+        if (dlg._token === token) shut();
+        await enterAccount(session.user);
+        if (mode === "up" && S.mode === "sample" && S.gate === "start") openStart(); else if (mode === "in") toast("Signed in.");
+        return;
+      }
+      if (dlg._token !== token) return;
+      go.disabled = false;
+      go.textContent = label;
+      if (res.error) return fail(err, authText(res.error), mode === "forgot" ? email : pw.input);
+      if (mode === "forgot") { openAuth("sent", addr); return; }
+      if (mode === "up" && user && Array.isArray(user.identities) && !user.identities.length) return fail(err, "That email already has an account here. Sign in instead, or reset the password.", email);
+      if (mode === "up" && user) { openAuth("confirm", addr); return; }
+      return fail(err, authText(null), email);
+    });
+    token = openDialog({ title: mode === "up" ? "Create your account" : mode === "in" ? "Sign in" : "Reset your password", body: form, actions: [go, cancelBtn()] });
+    (keep && pw ? pw.input : email).focus();
+  }
+  /* why: "reset" came in signed in from an emailed link; "hash" came from a link that is checked when the form is sent; "change" was chosen in Set up */
+  function openPassword(why) {
+    if (!S.acct || !sb) return;
+    const pw = passwordBox("np-pass", true);
+    const who = el("input", { type: "email", class: "sr", autocomplete: "username", tabindex: "-1", "aria-hidden": "true", readOnly: true, value: S.acct.user ? S.acct.user.email : "" });
+    const err = el("p", { class: "err", role: "alert", hidden: true });
+    const go = el("button", { type: "submit", class: "btn primary", form: "np-form" }, "Save new password");
+    const form = el("form", { id: "np-form", novalidate: true },
+      who,
+      el("p", null, why === "change" ? "Choose a new password for this account." : why === "reset" ? "You're signed in. Choose a new password now, so you can sign in next time." : "Choose a new password for your account."),
+      el("div", { class: "f" }, el("label", { for: "np-pass" }, "New password (8 characters or more)"), pw.row),
+      err);
+    let token = null;
+    form.addEventListener("input", () => { err.hidden = true; });
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (go.disabled) return;
+      if (pw.input.value.length < 8) return fail(err, "Choose a password of at least 8 characters.", pw.input);
+      go.disabled = true;
+      go.textContent = "One moment\u2026";
+      let error = null;
+      let user = null;
+      let refused = false;
+      ownAuth++;
+      try {
+        if (why === "hash" && Link) {
+          const v = await sb.auth.verifyOtp({ token_hash: Link.hash, type: "recovery" });
+          if (v.error) { error = v.error; refused = !offline(v.error); } else { Link = null; user = v.data && v.data.user; }
+        }
+        if (!error) {
+          const r = await sb.auth.updateUser({ password: pw.input.value });
+          error = r.error;
+          user = user || (r.data && r.data.user);
+        }
+      } catch (e) { error = e || new Error("failed"); }
+      ownAuth--;
+      if (refused) { Link = null; openAuth("expired"); return; }
+      if (!error && user && (!S.acct.user || S.acct.user.id !== user.id)) enterAccount(user);
+      if (dlg._token !== token) { if (!error) toast("Password changed."); return; }
+      go.disabled = false;
+      go.textContent = "Save new password";
+      if (error) return fail(err, authText(error), pw.input);
+      shut();
+      toast("Password changed.");
+    });
+    token = openDialog({ title: why === "change" ? "Change password" : "Choose a new password", body: form, actions: [go, cancelBtn(why === "change" ? "Cancel" : "Not now")] });
+    pw.input.focus();
+  }
+  /* A confirmation link that is checked only when the person presses the button, so a mail scanner opening it can't use it up. */
+  function openConfirm() {
+    const err = el("p", { class: "err", role: "alert", hidden: true });
+    const go = el("button", { type: "button", class: "btn primary" }, "Continue");
+    go.addEventListener("click", async () => {
+      if (go.disabled || !Link) return;
+      go.disabled = true;
+      let res;
+      ownAuth++;
+      try { res = await sb.auth.verifyOtp({ token_hash: Link.hash, type: Link.type }); } catch (e) { res = { error: e || new Error("failed") }; }
+      ownAuth--;
+      go.disabled = false;
+      const user = res.data && res.data.session ? res.data.session.user : null;
+      if (res.error && offline(res.error)) return fail(err, authText(res.error));
+      Link = null;
+      if (!user) { openAuth("expired"); return; }
+      shut();
+      await enterAccount(user);
+      if (S.mode === "sample" && S.gate === "start") openStart();
+    });
+    openDialog({ title: "Finish signing in", body: [el("p", null, "Press Continue to confirm your email and open your account."), err], actions: [go, cancelBtn()] });
+  }
+
+  function nav(view) {
+    if (S.ui.view !== view) window.scrollTo(0, 0);
+    S.ui.view = view;
+    try { if (location.hash !== "#" + view) location.hash = "#" + view; } catch (e) {}
+    emit();
+  }
+
+  /* ---------- drawing ---------- */
+  let queued = false;
+  function emit() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; render(); });
+  }
+  function gateText() {
+    if (S.busy) return [S.busy, "", ""];
+    if (S.mode === "stuck") {
+      if (!S.acct) return ["This page can't reach your saved budget", "Your budget is saved to your Claude account. Check that you're signed in and online, then reload this page.", "Start a separate budget on this device", "here"];
+      if (S.stuck === "not_set_up") return ["This site isn't ready yet", "Its database has nowhere to keep budgets. Whoever runs the site needs to finish setting it up.", "Try again", "acct-retry"];
+      if (S.stuck === "denied") return ["Your sign-in has ended", "Sign in again to open your budget.", "Sign in again", "acct-again"];
+      return ["Can't reach your account", "Check your connection, then try again. If this keeps happening, tell whoever runs the site.", "Try again", "acct-retry"];
+    }
+    if (S.mode === "boot" || S.mode === "wait" || (S.mode === "mine" && !Data.bookLoaded)) return ["Opening your budget\u2026", S.slow || (Data.entries.get("book") || {}).slow ? "Still connecting to " + acctName() + ". This can take a moment on a slow connection." : "", ""];
+    return null;
+  }
+  function render() {
+    if (S.mode === "mine" && Data.bookLoaded && !Data.book) showSample("start");
+    const gate = gateText();
+    $("gate").hidden = !gate;
+    if (gate) {
+      const gb = $("gate-b");
+      $("gate-t").textContent = gate[0];
+      $("gate-s").textContent = gate[1];
+      gb.hidden = !gate[2];
+      if (gate[2]) { gb.textContent = gate[2]; gb.dataset.act = gate[3]; }
+    }
+    renderChrome(!!gate);
+    for (const v of VIEWS) $("v-" + v).hidden = !!gate || v !== S.ui.view;
+    if (!gate) RENDER[S.ui.view]();
+  }
+  function renderChrome(gated) {
+    for (const a of document.querySelectorAll("[data-nav]")) {
+      if (a.dataset.nav === S.ui.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
+    const chip = $("state");
+    let label = "";
+    let cls = "";
+    let about = "";
+    if (!gated && S.mode === "sample") { label = "Sample"; cls = "none"; about = "Sample numbers. Nothing is saved."; }
+    else if (!gated && S.mode === "mine") {
+      const cloud = Data.store.kind === "cloud";
+      if (Data.saveState === "error") { label = "Not saved"; cls = "bad"; about = "Your last change hasn't been saved. Open Set up for details."; }
+      else if (Data.saveState === "saving") { label = "Saving"; cls = "busy"; about = "Saving your last change."; }
+      else { label = cloud ? "Saved" : "This device"; about = cloud ? "Saved to " + acctName() + "." : "Saved in this browser, on this device."; }
+    }
+    chip.hidden = !label;
+    chip.textContent = label;
+    chip.className = "state " + cls;
+    chip.title = about;
+    chip.setAttribute("aria-label", about);
+    renderBanner(gated);
+  }
+  function renderBanner(gated) {
+    const box = $("banner");
+    let key = "";
+    let build = null;
+    const btn = (act, label, primary) => el("button", { type: "button", class: "btn small" + (primary ? " primary" : ""), "data-act": act }, label);
+    const acct = S.acct;
+    const out = !!acct && !acct.user; /* this site has accounts and nobody is signed in */
+    const join = () => [btn("acct-up", "Create account", true), btn("acct-in", "Sign in")];
+    if (gated) key = "";
+    else if (S.site) { key = "site-" + S.site; build = () => el("p", null, SITE_NOTES[S.site]); }
+    else if (S.lost) { key = "lost"; build = () => el("p", null, "This page lost its connection to your saved budget. Reload it before changing anything else."); }
+    else if (acct && acct.down) { key = "down-" + S.mode; build = () => [el("p", null, S.mode === "sample" ? el("b", null, "Sample numbers. ") : null, "Sign-in isn't loading, so budgets saved to an account can't be opened right now. Check your connection."), btn("acct-retry", "Try again", true)]; }
+    else if (S.mode === "sample") {
+      if (S.gate === "checking") { key = "checking"; build = () => el("p", null, el("b", null, "Sample numbers."), " Looking for a budget you've already saved\u2026"); }
+      else if (out) { key = "join"; build = () => [el("p", null, el("b", null, "Sample numbers."), " Create an account to start your own budget. It follows you to your phone, your laptop or any computer."), join()]; }
+      else { key = "start"; build = () => [el("p", null, el("b", null, "Sample numbers."), " Look around and try things. Nothing here is saved."), btn("start", "Start my budget", true)]; }
+    } else if (S.mode === "mine" && Data.book && Data.store.kind === "local") {
+      if (out) { key = "join-here"; build = () => [el("p", null, "This budget is saved in this browser only. Sign in or create an account to keep it on all your devices."), join()]; }
+      else if (S.offerMove && !S.ui.moveLater) { key = "move"; build = () => [el("p", null, "This budget is saved in this browser. Move it to " + acctName() + " and it follows you to any device."), btn("move", "Move it", true), btn("move-later", "Not now")]; }
+      else if (Data.store.volatile) { key = "volatile"; build = () => el("p", null, "This browser isn't letting the page save anything, so this budget is gone when you close it. Make a backup from Set up before you leave."); }
+      else if (!Local.flag("note1")) { key = "note1"; build = () => [el("p", null, "Your budget is saved in this browser, on this device only. Back it up now and then from Set up."), btn("note-ok", "Got it")]; }
+    }
+    box.hidden = !build;
+    draw(box, key, build || (() => null));
+  }
+
+  function monthBar(box, m, tag) {
+    const rec = Data.book ? C.closedRec(Data.book, m) : null;
+    const cur = thisMonth();
+    draw(box, [m, rec ? rec.at : 0, cur, tag].join("|"), () => [
+      el("button", { type: "button", class: "mnav", "data-act": "step", "data-n": "-1", "aria-label": "Previous month" }, icon("left")),
+      el("button", { type: "button", class: "mnav", "data-act": "step", "data-n": "1", "aria-label": "Next month" }, icon("right")),
+      el(tag, { class: "mtitle" }, C.monthLabel(m)),
+      el("span", { class: "pill" + (rec ? " closed" : "") }, rec ? "Closed" : "Open"),
+      m !== cur ? el("button", { type: "button", class: "linkbtn", "data-act": "step", "data-n": "now" }, "Go to " + C.monthName(cur)) : null,
+    ]);
+  }
+  function waitNote(m) {
+    if (Data.mstate[m] === "error") return [el("p", { class: "empty" }, "Couldn't open " + C.monthLabel(m) + ". Check your connection."), el("p", { class: "empty" }, el("button", { type: "button", class: "btn small", "data-act": "month-retry" }, "Try again"))];
+    const e = Data.entries.get("m-" + m);
+    return el("p", { class: "empty" }, e && e.slow ? "Still fetching " + C.monthLabel(m) + ". Check your connection." : "Fetching " + C.monthLabel(m) + "\u2026");
+  }
+  const waitSig = (m) => "wait|" + m + "|" + Data.mstate[m] + "|" + !!(Data.entries.get("m-" + m) || {}).slow;
+  const catName = (id) => { const c = Data.book.cats.find((x) => x.id === id); return c ? c.name : "Uncategorized"; };
+
+  /* ----- Budget ----- */
+  function renderBudget() {
+    const m = S.ui.m;
+    monthBar($("mb-budget"), m, "h1");
+    const led = $("ledger");
+    if (!needMonth(m)) {
+      const sig = waitSig(m);
+      draw(led, sig, () => waitNote(m));
+      draw($("sum"), sig, () => null);
+      draw($("went"), sig, () => null);
+      draw($("closebox"), sig, () => null);
+      $("ledger-hint").hidden = true;
+      return;
+    }
+    const v = C.monthView(Data.book, Data.months[m], m);
+    const sig = JSON.stringify(v) + thisMonth();
+    const cell = (label, value, neg) => el("div", null, el("dt", null, label), el("dd", { class: neg ? "neg" : null }, value));
+    draw($("sum"), sig, () => [cell("Income", C.fmt(v.income)), cell("Spent", C.fmt(v.tot.spent)), cell("Saved", v.hasIncome ? C.fmt(v.saved) : "\u2014", v.hasIncome && v.saved < 0)]);
+    draw(led, sig, () => ledgerNodes(v));
+    $("ledger-hint").hidden = !v.rows.length;
+    const top = C.topSpending(v, 10);
+    draw($("went"), sig, () => (top.length ? el("div", { class: "bars" }, top.map((t) => barRow(t, top[0].spent))) : el("p", { class: "empty" }, "Nothing spent in " + C.monthName(m) + " yet.")));
+    /* a reminder when last month was never closed, for people who use carry-forward categories */
+    const prev = C.addMonths(m, -1);
+    const nudge = m === thisMonth() && !C.closedRec(Data.book, prev) && Data.book.cats.some((c) => c.cf && !c.gone) && Data.book.created < new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).getTime();
+    draw($("closebox"), sig + nudge, () => {
+      if (v.closed) return [el("h2", null, C.monthName(m) + " is closed"), el("p", null, "Closed on " + C.shortDate(v.closedAt) + ". Its receipts are locked, and what was left has been carried forward."), el("button", { type: "button", class: "btn", "data-act": "reopen" }, "Reopen " + C.monthName(m))];
+      if (m > thisMonth()) return [el("h2", null, C.monthName(m) + " hasn't started"), el("p", null, "You can already enter receipts dated in " + C.monthName(m) + ". Close the month once it's over.")];
+      return [el("h2", null, "When " + C.monthName(m) + " is over"), el("p", null, "Close the month to carry forward what's left in the categories that save up."), el("button", { type: "button", class: "btn primary", "data-act": "close" }, "Close " + C.monthName(m)),
+        nudge ? el("p", { class: "after" }, C.monthName(prev) + " is still open. ", el("button", { type: "button", class: "linkbtn", "data-act": "step", "data-n": "-1" }, "Go to " + C.monthName(prev))) : null];
+    });
+  }
+  function ledgerNodes(v) {
+    if (!v.rows.length) return el("p", { class: "empty" }, "No categories yet. Add some in Set up, then come back.");
+    const out = [el("div", { class: "lhead", "aria-hidden": "true" }, el("span", null, "Category"), el("span", { class: "c-budget" }, "Budget"), el("span", { class: "c-spent" }, "Spent"), el("span", { class: "c-left" }, "Left"), el("span", { class: "c-carried" }, "Carried fwd"))];
+    for (const g of v.groups) {
+      out.push(el("div", { class: "grp" }, el("span", { class: "g-name" }, g.name), el("span", { class: "c-budget num" }, C.fmt(g.budget)), el("span", { class: "c-spent num" }, C.fmt(g.spent)), el("span", { class: "c-left num" }, C.fmt(g.left)), el("span", { class: "c-carried" })));
+      for (const r of g.rows) out.push(catRow(r));
+    }
+    const t = v.tot;
+    out.push(el("div", { class: "row total" },
+      el("span", { class: "c-name" }, "Total"),
+      el("span", { class: "c-budget num" }, el("b", null, C.fmt(t.budget))),
+      el("span", { class: "c-spent num" }, el("b", null, C.fmt(t.spent))),
+      el("span", { class: "c-left num" + (t.left < 0 ? " neg" : "") }, el("b", null, C.fmt(t.left))),
+      el("span", { class: "c-carried num" }, t.anyCf ? el("b", null, C.fmt(t.carried)) : null),
+      el("span", { class: "c-sub num" }, C.fmt(t.spent) + " of " + C.fmt(t.budget))));
+    return out;
+  }
+  function catRow(r) {
+    const over = r.left < 0;
+    const used = r.budget > 0 ? Math.min(1, Math.max(0, r.spent / r.budget)) : r.spent > 0 ? 1 : 0;
+    const bar = el("i");
+    bar.style.width = (used * 100).toFixed(1) + "%";
+    const say = r.name + ". Budget " + C.fmt(r.budget) + ", spent " + C.fmt(r.spent) + ", " + (over ? "over by " + C.fmt(-r.left) : "left " + C.fmt(r.left)) + (r.cf ? ", carried forward " + C.fmt(r.carried) : "") + ".";
+    return el("button", { type: "button", class: "row" + (over ? " over" : ""), "data-act": "cat", "data-id": r.id, "aria-label": say },
+      el("span", { class: "c-name" }, r.name, r.gone ? el("small", { class: "tag" }, "removed") : null),
+      el("span", { class: "c-budget num" }, C.fmt(r.budget)),
+      el("span", { class: "c-spent num" }, C.fmt(r.spent)),
+      el("span", { class: "c-left num" + (over ? " neg" : "") }, C.fmt(r.left)),
+      el("span", { class: "c-carried num" }, r.cf ? [C.fmt(r.carried), r.delta ? el("small", { class: "delta" }, C.fmt(r.delta, { plus: true })) : null] : null),
+      el("span", { class: "c-sub num" }, C.fmt(r.spent) + " of " + C.fmt(r.budget)),
+      el("span", { class: "meter" }, bar));
+  }
+  function barRow(t, max) {
+    const fill = el("span", { class: "b-fill" });
+    fill.style.width = "calc((100% - 82px) * " + (max > 0 ? t.spent / max : 0).toFixed(4) + ")";
+    const pct = Math.round(t.share * 100) + "% of what was spent";
+    return el("button", { type: "button", class: "bar", "data-act": "cat", "data-id": t.id, "data-tn": t.name, "data-tv": C.fmt(t.spent, { symbol: true }), "data-ts": pct, "aria-label": t.name + ", " + C.fmt(t.spent, { symbol: true }) + ", " + pct },
+      el("span", { class: "b-name" }, t.name), el("span", { class: "b-track" }, fill, el("span", { class: "b-val num" }, C.fmt(t.spent))));
+  }
+
+  /* ----- lists of receipts ----- */
+  function entryRow(r, m, amount) {
+    const isIn = r.k === "i";
+    const names = isIn ? [] : r.l.map((l) => catName(l.c));
+    let sub = isIn ? "Income" : r.l.length > 1 ? "Split: " + r.l.map((l, i) => names[i] + " " + C.fmt(l.a)).join(", ") : names[0];
+    if (!isIn && r.t < 0) sub = "Refund, " + sub;
+    const shown = amount == null ? r.t : amount;
+    return el("button", { type: "button", class: "rc", "data-act": "entry", "data-id": r.id, "data-m": m },
+      el("span", { class: "r-store" }, r.p || (isIn ? "Income" : names[0])),
+      el("span", { class: "r-amt num" }, C.fmt(shown, { plus: isIn })),
+      el("span", { class: "r-sub" }, sub),
+      r.n ? el("span", { class: "r-note" }, "Note: " + r.n) : null);
+  }
+  function byDay(items, m) {
+    const out = [];
+    let day = "";
+    for (const it of items) {
+      if (it.r.d !== day) { day = it.r.d; out.push(el("h3", { class: "day" }, C.dayLabel(day))); }
+      out.push(entryRow(it.r, m));
+    }
+    return out;
+  }
+  const newestFirst = (a, b) => (a.r.d < b.r.d ? 1 : a.r.d > b.r.d ? -1 : b.i - a.i);
+  const catsSig = () => (Data.book ? JSON.stringify([Data.book.groups, Data.book.cats.map((c) => [c.id, c.g, c.name, c.gone])]) : "");
+
+  function renderReceipts() {
+    const m = S.ui.m;
+    monthBar($("mb-receipts"), m, "h1");
+    const sel = $("fl-cat");
+    const cs = catsSig();
+    if (sel._sig !== cs) { sel._sig = cs; fillCats(sel, S.ui.fcat, "All categories"); S.ui.fcat = sel.value; }
+    const qbox = $("fl-q");
+    if (document.activeElement !== qbox && qbox.value !== S.ui.fq) qbox.value = S.ui.fq;
+    const list = $("rc-list");
+    if (!needMonth(m)) { draw(list, waitSig(m), () => waitNote(m)); $("rc-count").textContent = ""; return; }
+    const month = Data.months[m];
+    const q = S.ui.fq.trim().toLowerCase();
+    const fc = S.ui.fcat;
+    const items = month.r.map((r, i) => ({ r, i })).filter(({ r }) => (!fc || (r.k === "e" && r.l.some((l) => l.c === fc))) && (!q || (r.p + " " + r.n).toLowerCase().includes(q))).sort(newestFirst);
+    let out = 0;
+    let inn = 0;
+    for (const { r } of items) {
+      if (r.k === "i") inn += r.t;
+      else out += fc ? r.l.reduce((s, l) => s + (l.c === fc ? l.a : 0), 0) : r.t;
+    }
+    const filtered = !!(fc || q);
+    $("rc-count").textContent = !items.length ? "" : (items.length === 1 ? "1 entry" : items.length + " entries") + (filtered ? " found" : "") + ": " + C.fmt(out) + " spent" + (inn ? ", " + C.fmt(inn) + " in" : "") + ".";
+    draw(list, JSON.stringify([m, items.map((x) => x.r), cs]), () => (items.length ? byDay(items, m) : [el("p", { class: "empty" }, filtered ? "Nothing in " + C.monthName(m) + " matches." : "No receipts in " + C.monthName(m) + " yet."), filtered ? null : el("p", { class: "empty" }, el("a", { class: "btn small", href: "#receipt" }, "Add a receipt"))]));
+  }
+
+  /* ----- Income ----- */
+  function renderIncome() {
+    const f = $("nf");
+    if (f._sig !== "x") { f._sig = "x"; fillIncome(S.ui.nd); }
+    const m = S.ui.m;
+    monthBar($("mb-income"), m, "h2");
+    const list = $("inc-list");
+    if (!needMonth(m)) { draw(list, waitSig(m), () => waitNote(m)); return; }
+    const items = Data.months[m].r.map((r, i) => ({ r, i })).filter((x) => x.r.k === "i").sort(newestFirst);
+    const total = items.reduce((s, x) => s + x.r.t, 0);
+    draw(list, JSON.stringify([m, items.map((x) => x.r)]), () => (items.length
+      ? [el("p", { class: "count" }, "Income in " + C.monthName(m) + ": " + C.fmt(total) + "."), byDay(items, m)]
+      : el("p", { class: "empty" }, "No income entered for " + C.monthName(m) + " yet.")));
+  }
+  function fillIncome(d) {
+    $("nf-date").value = d.date;
+    $("nf-src").value = d.src;
+    $("nf-amt").value = d.amt;
+    $("nf-memo").value = d.memo;
+    syncIncome();
+  }
+  function syncIncome() {
+    const d = S.ui.nd = { id: S.ui.nd.id, m0: S.ui.nd.m0, date: $("nf-date").value, src: $("nf-src").value, amt: $("nf-amt").value, memo: $("nf-memo").value };
+    $("nf-title").textContent = d.id ? "Edit income" : "Add income";
+    $("nf-save").textContent = d.id ? "Save changes" : "Add income";
+    $("nf-cancel").hidden = !d.id;
+    $("nf-del").hidden = !d.id;
+  }
+  async function submitIncome(ev) {
+    ev.preventDefault();
+    syncIncome();
+    const d = S.ui.nd;
+    const err = $("nf-err");
+    err.hidden = true;
+    $("nf-ok").hidden = true;
+    if (!C.isDate(d.date)) return fail(err, "Pick the date the money came in.", $("nf-date"));
+    const amt = C.parseMoney(d.amt);
+    if (!amt.ok) return fail(err, amt.error, $("nf-amt"));
+    if (amt.cents <= 0) return fail(err, "Enter an amount above zero.", $("nf-amt"));
+    const m = C.monthOf(d.date);
+    const rc = { id: d.id || C.newId("r"), d: d.date, k: "i", p: d.src.trim().slice(0, 80), n: d.memo.trim().slice(0, 200), t: amt.cents };
+    if (!(await storeEntry(rc, m, d, err, $("nf-save")))) return;
+    if (d.id) { S.ui.nd = blankIncome(); fillIncome(S.ui.nd); toast("Income saved."); return; }
+    S.ui.nd = blankIncome(d.date);
+    fillIncome(S.ui.nd);
+    const ok = $("nf-ok");
+    ok.textContent = "Added " + C.fmt(amt.cents) + " to " + C.monthName(m) + ".";
+    ok.hidden = false;
+  }
+  /* Put a receipt or income entry into its month, moving it out of the month it used to be in if the date changed. */
+  async function storeEntry(rc, m, d, err, button) {
+    if (C.closedRec(Data.book, m)) return fail(err, C.monthLabel(m) + " is closed. Reopen it on the Budget page to change what's in it.");
+    button.disabled = true;
+    try {
+      await ensureMonth(m);
+      if (d.id && d.m0 && d.m0 !== m) await ensureMonth(d.m0);
+    } catch (e) {
+      button.disabled = false;
+      return fail(err, "Couldn't open " + C.monthLabel(m) + " to save this. Check your connection and try again.");
+    }
+    button.disabled = false;
+    if (C.closedRec(Data.book, m)) return fail(err, C.monthLabel(m) + " is closed. Reopen it on the Budget page to change what's in it.");
+    if (d.id && d.m0 && d.m0 !== m) {
+      if (C.closedRec(Data.book, d.m0)) return fail(err, C.monthLabel(d.m0) + " is closed, so this can't be moved out of it. Reopen it first.");
+      if (C.removeReceipt(Data.months[d.m0], d.id)) putDoc("m-" + d.m0);
+    }
+    C.upsertReceipt(Data.months[m], rc);
+    putDoc("m-" + m);
+    return true;
+  }
+  async function deleteEntry(d, what) {
+    if (!d.id || !d.m0) return false;
+    if (!(await ask({ title: "Delete this " + what + "?", text: "It comes out of " + C.monthLabel(d.m0) + " for good.", yes: "Delete", danger: true }))) return false;
+    try { await ensureMonth(d.m0); } catch (e) { toast("Couldn't open " + C.monthLabel(d.m0) + ". Check your connection."); return false; }
+    if (C.closedRec(Data.book, d.m0)) { toast(C.monthLabel(d.m0) + " is closed. Reopen it first."); return false; }
+    if (C.removeReceipt(Data.months[d.m0], d.id)) putDoc("m-" + d.m0);
+    return true;
+  }
+
+  /* ----- the receipt slip ----- */
+  function catGroups(keep) {
+    const book = Data.book;
+    const out = [];
+    if (!book) return out;
+    const pick = (c) => !c.gone || keep.includes(c.id);
+    for (const g of book.groups) {
+      const cats = book.cats.filter((c) => c.g === g.id && pick(c));
+      if (cats.length) out.push({ name: g.name, cats });
+    }
+    const loose = book.cats.filter((c) => pick(c) && !book.groups.some((g) => g.id === c.g));
+    if (loose.length) out.push({ name: "Other", cats: loose });
+    return out;
+  }
+  function fillCats(sel, value, first) {
+    const f = document.createDocumentFragment();
+    f.append(el("option", { value: "" }, first));
+    for (const g of catGroups(value ? [value] : [])) f.append(el("optgroup", { label: g.name }, g.cats.map((c) => el("option", { value: c.id }, c.name + (c.gone ? " (removed)" : "")))));
+    sel.replaceChildren(f);
+    sel.value = value || "";
+    if (sel.value !== (value || "")) sel.value = "";
+  }
+  function renderReceiptForm() {
+    const f = $("rf");
+    const cs = catsSig();
+    if (f._sig !== cs) fillReceipt(S.ui.rd);
+  }
+  function fillReceipt(d) {
+    $("rf")._sig = catsSig();
+    $("rf-date").value = d.date;
+    $("rf-store").value = d.store;
+    $("rf-amt").value = d.amt;
+    fillCats($("rf-cat"), d.cat, "Choose a category");
+    $("rf-split").checked = !!d.split;
+    $("rf-refund").checked = !!d.refund;
+    $("rf-memo").value = d.memo;
+    drawLines(d.lines);
+    syncReceipt();
+  }
+  function drawLines(lines) {
+    const box = $("rf-linelist");
+    box.replaceChildren();
+    lines.forEach((ln, i) => {
+      const sel = el("select", { id: "rf-lc" + i, "aria-label": "Category for part " + (i + 1) });
+      fillCats(sel, ln.cat, "Category");
+      const amt = el("input", { id: "rf-la" + i, class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", "aria-label": "Amount for part " + (i + 1), value: ln.amt });
+      box.append(el("div", { class: "line" }, sel, amt, lines.length > 2 ? el("button", { type: "button", class: "x", "data-act": "line-del", "data-i": i, "aria-label": "Remove part " + (i + 1) }, "\u00d7") : el("span")));
+    });
+  }
+  function readReceipt() {
+    const lines = [...$("rf-linelist").querySelectorAll(".line")].map((row) => ({ cat: row.querySelector("select").value, amt: row.querySelector("input").value }));
+    return { id: S.ui.rd.id, m0: S.ui.rd.m0, date: $("rf-date").value, store: $("rf-store").value, amt: $("rf-amt").value, cat: $("rf-cat").value, split: $("rf-split").checked, lines, refund: $("rf-refund").checked, memo: $("rf-memo").value };
+  }
+  function splitState(d) {
+    const amt = C.parseMoney(d.amt);
+    let sum = 0;
+    let bad = false;
+    for (const ln of d.lines) {
+      if (!ln.amt.trim()) continue;
+      const a = C.parseMoney(ln.amt);
+      if (a.ok && a.cents >= 0) sum += a.cents; else bad = true;
+    }
+    return { amt, sum, bad, diff: amt.ok ? amt.cents - sum : 0 };
+  }
+  /* Keep the slip's labels, total and "still to assign" line in step with what's typed. */
+  function syncReceipt() {
+    const d = S.ui.rd = readReceipt();
+    $("rf-title").textContent = d.id ? "Edit receipt" : "New receipt";
+    $("rf-save").textContent = d.id ? "Save changes" : "Save receipt";
+    $("rf-cancel").hidden = !d.id;
+    $("rf-del").hidden = !d.id;
+    $("rf-one").hidden = d.split;
+    $("rf-lines").hidden = !d.split;
+    $("rf-amtlab").textContent = d.split ? "Receipt total" : "Amount";
+    const s = splitState(d);
+    $("rf-total").textContent = s.amt.ok ? C.fmt(d.refund ? -s.amt.cents : s.amt.cents) : "0.00";
+    if (!d.split) return;
+    let text;
+    let more = null;
+    if (!s.amt.ok) text = "Enter the receipt total above, then divide it up here.";
+    else if (s.bad) text = "One of the parts isn't an amount yet.";
+    else if (s.diff === 0) text = "The parts add up to the total.";
+    else {
+      text = s.diff > 0 ? C.fmt(s.diff) + " still to assign." : "The parts come to " + C.fmt(-s.diff) + " more than the total.";
+      more = s.diff > 0 ? "Put it on the last part" : "Take it off the last part";
+    }
+    draw($("rf-rest"), text + "|" + more, () => [el("span", null, text), more ? el("button", { type: "button", class: "linkbtn", "data-act": "line-rest" }, more) : null]);
+  }
+  async function submitReceipt(ev) {
+    ev.preventDefault();
+    const d = S.ui.rd = readReceipt();
+    const err = $("rf-err");
+    err.hidden = true;
+    $("rf-ok").hidden = true;
+    if (!C.isDate(d.date)) return fail(err, "Pick the date on the receipt.", $("rf-date"));
+    const amt = C.parseMoney(d.amt);
+    if (!amt.ok) return fail(err, amt.error, $("rf-amt"));
+    if (amt.cents <= 0) return fail(err, "Enter an amount above zero. For money back, tick \u201cThis is a refund\u201d.", $("rf-amt"));
+    let lines = [];
+    if (d.split) {
+      let sum = 0;
+      for (let i = 0; i < d.lines.length; i++) {
+        const ln = d.lines[i];
+        if (!ln.cat && !ln.amt.trim()) continue;
+        if (!ln.cat) return fail(err, "Choose a category for part " + (i + 1) + ".", $("rf-lc" + i));
+        const a = C.parseMoney(ln.amt);
+        if (!a.ok) return fail(err, "Part " + (i + 1) + ": " + a.error, $("rf-la" + i));
+        if (a.cents <= 0) return fail(err, "Part " + (i + 1) + " needs an amount above zero.", $("rf-la" + i));
+        const same = lines.find((l) => l.c === ln.cat);
+        if (same) same.a += a.cents; else lines.push({ c: ln.cat, a: a.cents });
+        sum += a.cents;
+      }
+      if (!lines.length) return fail(err, "Divide the total between at least two categories, or untick the split box.");
+      if (sum !== amt.cents) return fail(err, sum < amt.cents ? C.fmt(amt.cents - sum) + " of the total isn't assigned to a category yet." : "The parts come to " + C.fmt(sum - amt.cents) + " more than the total.");
+    } else {
+      if (!d.cat) return fail(err, "Choose a category.", $("rf-cat"));
+      lines = [{ c: d.cat, a: amt.cents }];
+    }
+    if (d.refund) for (const l of lines) l.a = -l.a;
+    const m = C.monthOf(d.date);
+    const rc = { id: d.id || C.newId("r"), d: d.date, k: "e", p: d.store.trim().slice(0, 80), n: d.memo.trim().slice(0, 200), t: lines.reduce((s, l) => s + l.a, 0), l: lines };
+    if (!(await storeEntry(rc, m, d, err, $("rf-save")))) return;
+    if (d.id) { S.ui.rd = blankReceipt(); fillReceipt(S.ui.rd); toast("Receipt saved."); nav(S.ui.back); return; }
+    S.ui.rd = blankReceipt(d.date);
+    fillReceipt(S.ui.rd);
+    const v = C.monthView(Data.book, Data.months[m], m);
+    const r = lines.length === 1 ? v.rows.find((x) => x.id === lines[0].c) : null;
+    const ok = $("rf-ok");
+    ok.textContent = "Saved. " + (r ? (r.left >= 0 ? r.name + " has " + C.fmt(r.left) + " left in " + C.monthName(m) + "." : r.name + " is " + C.fmt(-r.left) + " over in " + C.monthName(m) + ".") : "Split between " + lines.length + " categories in " + C.monthName(m) + ".");
+    ok.hidden = false;
+  }
+  async function editEntry(m, id) {
+    const month = Data.months[m];
+    const rc = month && month.r.find((x) => x.id === id);
+    if (!rc) return;
+    if (C.closedRec(Data.book, m)) {
+      if (!(await ask({ title: C.monthLabel(m) + " is closed", text: "Its receipts are locked. Reopen the month to change this one; you can close it again afterwards.", yes: "Reopen " + C.monthName(m) }))) return;
+      reopenMonth(m);
+    }
+    shut();
+    if (rc.k === "i") {
+      S.ui.nd = { id: rc.id, m0: m, date: rc.d, src: rc.p, amt: C.plain(rc.t), memo: rc.n };
+      fillIncome(S.ui.nd);
+      nav("income");
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (S.ui.view !== "receipt") S.ui.back = S.ui.view;
+    const abs = (x) => C.plain(Math.abs(x));
+    const split = rc.l.length > 1;
+    S.ui.rd = { id: rc.id, m0: m, date: rc.d, store: rc.p, amt: abs(rc.t), cat: split ? "" : rc.l[0].c, split, lines: split ? rc.l.map((l) => ({ cat: l.c, amt: abs(l.a) })) : blankReceipt().lines, refund: rc.t < 0, memo: rc.n };
+    fillReceipt(S.ui.rd);
+    nav("receipt");
+  }
+
+  /* ----- closing a month ----- */
+  function askClose() {
+    const m = S.ui.m;
+    if (Data.mstate[m] !== "ready" || C.closedRec(Data.book, m)) return;
+    const v = C.monthView(Data.book, Data.months[m], m);
+    const moves = v.rows.filter((r) => r.cf && r.left !== 0);
+    const body = [el("p", null, "Closing " + C.monthName(m) + " locks its receipts. In each category that carries forward, what's left is added to its balance, and anything overspent comes out of it.")];
+    if (moves.length) {
+      const kv = el("dl", { class: "kv" });
+      let net = 0;
+      for (const r of moves) {
+        net += r.left;
+        kv.append(el("dt", null, r.name), el("dd", { class: "num" + (r.left < 0 ? " neg" : "") }, C.fmt(r.left, { plus: true })));
+      }
+      kv.append(el("dt", { class: "sumline" }, "Carried forward in all"), el("dd", { class: "num sumline" + (net < 0 ? " neg" : "") }, C.fmt(net, { plus: true })));
+      body.push(kv);
+    } else {
+      body.push(el("p", null, v.tot.anyCf ? "Your carry-forward categories came out even, so no balance changes." : "None of your categories carries forward yet, so no balance changes. You can turn that on for any category in Set up."));
+    }
+    if (m === thisMonth() && today() !== m + "-" + C.pad(C.daysIn(m))) body.push(el("p", { class: "help" }, C.monthName(m) + " isn't over yet. To add a receipt later, reopen the month first."));
+    const ok = el("button", { type: "button", class: "btn primary", onclick: () => {
+      if (!C.closedRec(Data.book, m)) { C.applyClose(Data.book, m, C.closePlan(Data.book, Data.months[m], m), Date.now()); putDoc("book"); }
+      shut();
+      toast(C.monthName(m) + " is closed.");
+    } }, "Close " + C.monthName(m));
+    openDialog({ title: "Close " + C.monthLabel(m), body, actions: [ok, cancelBtn()] });
+  }
+  function reopenMonth(m) {
+    if (Data.mstate[m] !== "ready" || !C.closedRec(Data.book, m)) return;
+    if (C.applyReopen(Data.book, Data.months[m], m)) putDoc("m-" + m);
+    putDoc("book");
+  }
+
+  /* ----- one category in one month ----- */
+  function openCatSheet(id) {
+    const m = S.ui.m;
+    if (!id || Data.mstate[m] !== "ready") return;
+    const month = Data.months[m];
+    const v = C.monthView(Data.book, month, m);
+    const r = v.rows.find((x) => x.id === id);
+    if (!r) return;
+    const kv = el("dl", { class: "kv" });
+    const line = (k, val, cls) => kv.append(el("dt", { class: cls && cls.includes("sumline") ? "sumline" : null }, k), el("dd", { class: "num " + (cls || "") }, val));
+    line(r.own ? "Budget, this month only" : "Budget", C.fmt(r.budget));
+    line("Spent", C.fmt(r.spent));
+    line("Left", C.fmt(r.left), r.left < 0 ? "neg" : "");
+    if (r.cf && v.closed) { line("Carried forward before " + C.monthName(m), C.fmt(r.brought)); line("Carried forward after", C.fmt(r.carried), "sumline"); }
+    else if (r.cf) { line("Carried forward from earlier months", C.fmt(r.brought)); line("Left plus carried forward", C.fmt(r.left + r.brought), "sumline" + (r.left + r.brought < 0 ? " neg" : "")); }
+    const items = month.r.map((rc, i) => ({ r: rc, i })).filter((x) => x.r.k === "e" && x.r.l.some((l) => l.c === id)).sort(newestFirst);
+    const list = items.length
+      ? items.map((x) => {
+        const part = x.r.l.reduce((s, l) => s + (l.c === id ? l.a : 0), 0);
+        const row = entryRow(x.r, m, part);
+        row.querySelector(".r-sub").textContent = C.dayLabel(x.r.d) + (x.r.l.length > 1 ? ", part of a " + C.fmt(x.r.t) + " receipt" : "");
+        return row;
+      })
+      : el("p", { class: "help" }, "Nothing spent here in " + C.monthName(m) + ".");
+    const actions = [];
+    if (!v.closed && !r.gone) {
+      actions.push(el("button", { type: "button", class: "btn primary", onclick: () => {
+        const day = m === thisMonth() ? today() : m + "-" + C.pad(Math.min(+today().slice(8), C.daysIn(m)));
+        S.ui.rd = Object.assign(blankReceipt(day), { cat: id });
+        S.ui.back = "budget";
+        fillReceipt(S.ui.rd);
+        shut();
+        nav("receipt");
+      } }, "Add a receipt"));
+      actions.push(el("button", { type: "button", class: "btn", onclick: () => openBudgetDialog(id) }, "Change budget"));
+    }
+    openDialog({ title: r.name, body: [el("p", { class: "help" }, C.monthLabel(m) + (v.closed ? ", closed" : "")), kv, el("h3", null, "Receipts"), list], actions });
+  }
+  function openBudgetDialog(id) {
+    const m = S.ui.m;
+    const cat = Data.book.cats.find((c) => c.id === id);
+    const month = Data.months[m];
+    if (!cat || !month || C.closedRec(Data.book, m)) return;
+    const own = C.has(month.o, id);
+    const amt = el("input", { id: "bd-amt", class: "amt", type: "text", inputmode: "decimal", autocomplete: "off", value: C.plain(C.budgetFor(Data.book, month, m, cat)) });
+    const every = el("input", { id: "bd-every", type: "radio", name: "bd-scope", checked: !own });
+    const once = el("input", { id: "bd-once", type: "radio", name: "bd-scope", checked: own });
+    const err = el("p", { class: "err", role: "alert", hidden: true });
+    const save = el("button", { type: "button", class: "btn primary", onclick: () => {
+      const v = amt.value.trim() ? C.parseMoney(amt.value) : { ok: true, cents: 0 };
+      if (!v.ok) return fail(err, v.error, amt);
+      if (v.cents < 0) return fail(err, "A budget can't be below zero.", amt);
+      const now = Data.book.cats.find((c) => c.id === id);
+      const mo = Data.months[m];
+      if (!now || !mo || Data.mstate[m] !== "ready" || C.closedRec(Data.book, m)) { shut(); return; }
+      if (once.checked) { mo.o[id] = v.cents; putDoc("m-" + m); }
+      else {
+        if (C.has(mo.o, id)) { delete mo.o[id]; putDoc("m-" + m); }
+        now.b = v.cents;
+        putDoc("book");
+      }
+      shut();
+    } }, "Save");
+    openDialog({ title: "Budget for " + cat.name, body: [
+      el("div", { class: "f" }, el("label", { for: "bd-amt" }, "Amount"), amt),
+      el("label", { class: "check", for: "bd-every" }, every, el("span", null, "Every month")),
+      el("label", { class: "check", for: "bd-once" }, once, el("span", null, C.monthLabel(m) + " only")),
+      el("p", { class: "help" }, (own ? "The usual amount is " + C.fmt(cat.b) + ". " : "") + "Months you've already closed keep the budget they had."),
+      err,
+    ], actions: [save, cancelBtn()] });
+    amt.select();
+  }
+
+  /* ----- Set up ----- */
+  function renderSetup() {
+    const book = Data.book;
+    const list = $("su-list");
+    const typing = list.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+    if (!typing) draw(list, JSON.stringify([book.groups, book.cats, book.closed]), () => {
+      const out = [];
+      const rowOf = (c) => el("div", { class: "su-c" },
+        el("button", { type: "button", class: "nm", "data-act": "cat-edit", "data-id": c.id }, el("span", null, c.name), c.cf ? el("small", null, "Carries forward. " + C.fmt(C.carriedNow(book, c.id)) + " so far.") : null),
+        el("input", { id: "su-b-" + c.id, class: "amt", type: "text", inputmode: "decimal", autocomplete: "off", "data-budget": c.id, "aria-label": "Budget each month for " + c.name, value: C.plain(c.b) }));
+      for (const g of book.groups) {
+        out.push(el("div", { class: "su-g" }, el("span", { class: "g-name" }, g.name), el("button", { type: "button", class: "linkbtn", "data-act": "group-edit", "data-id": g.id }, "Edit group")));
+        for (const c of book.cats) if (c.g === g.id && !c.gone) out.push(rowOf(c));
+        out.push(el("div", { class: "su-add" }, el("button", { type: "button", class: "linkbtn", "data-act": "cat-new", "data-g": g.id }, "Add a category to " + g.name)));
+      }
+      const loose = book.cats.filter((c) => !c.gone && !book.groups.some((g) => g.id === c.g));
+      if (loose.length) { out.push(el("div", { class: "su-g" }, el("span", { class: "g-name" }, "Other"))); for (const c of loose) out.push(rowOf(c)); }
+      if (!book.groups.length && !loose.length) out.push(el("p", { class: "empty" }, "Nothing here yet. Add a group, such as Home or Food, then add categories to it."));
+      return out;
+    });
+    const active = book.cats.filter((c) => !c.gone);
+    $("su-total").textContent = "Budget each month: " + C.fmt(active.reduce((s, c) => s + c.b, 0));
+    const gone = book.cats.filter((c) => c.gone);
+    draw($("su-gone"), JSON.stringify(gone), () => (gone.length ? el("details", { class: "gone" }, el("summary", null, "Removed categories (" + gone.length + ")"), el("ul", null, gone.map((c) => el("li", null, c.name + " ", el("button", { type: "button", class: "linkbtn", "data-act": "cat-back", "data-id": c.id }, "Put it back"))))) : null));
+    const cloud = Data.store.kind === "cloud";
+    const acct = S.acct;
+    draw($("su-where"), [S.mode, Data.store.kind, Data.saveState, S.offerMove, S.localExtra, S.gate, acct ? (acct.user ? acct.user.email : "out") : ""].join("|"), () => {
+      const b = (act, label, cls) => el("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), "data-act": act }, label);
+      const who = !acct ? null : acct.user
+        ? el("div", { class: "note" }, el("p", null, "Signed in as ", el("b", null, acct.user.email), "."), el("div", { class: "rowb" }, b("acct-pass", "Change password", "small"), b("acct-out", "Sign out", "small")))
+        : el("div", { class: "note" }, el("p", null, "Sign in to open your budget on this device, or create an account to start one."), el("div", { class: "rowb" }, b("acct-up", "Create account", "small primary"), b("acct-in", "Sign in", "small")));
+      if (S.mode === "sample") return [who, el("p", null, "These are sample numbers, so there's nothing to keep yet. Once you start your own budget, this is where you back it up."), S.gate === "start" && !(acct && !acct.user) ? el("div", { class: "rowb" }, b("start", "Start my budget", "primary")) : null];
+      const out = [who];
+      if (Data.saveState === "error") out.push(el("div", { class: "note bad" }, el("p", null, saveErrorText()), b("retry-save", "Try saving again", "small")));
+      out.push(el("p", null, cloud
+        ? (acct ? "Your budget is saved to your account. It opens on any device where you sign in, and other people with accounts here can't see it." : "Your budget is saved to your Claude account. It's private to you, and it opens on any device where you're signed in.")
+        : Data.store.volatile
+          ? "This browser isn't letting the page save anything, so your budget is gone when you close it. Make a backup before you leave."
+          : "Your budget is saved in this browser, on this device. Nobody else can open it" + (inRuntime ? ", including whoever shared this page with you" : "") + ". It doesn't follow you to other devices, and clearing this browser's data erases it, so make a backup now and then."));
+      if (S.offerMove && !cloud) out.push(el("div", { class: "note" }, el("p", null, "You can keep this budget in " + acctName() + " instead, so it opens on any device where you're signed in."), b("move", "Move it to my account", "small")));
+      if (S.localExtra && cloud) out.push(el("div", { class: "note" }, el("p", null, "This browser also holds a separate budget that isn't in your account."), el("div", { class: "rowb" }, b("extra-backup", "Back that one up", "small"), b("extra-delete", "Delete that one", "small danger"))));
+      out.push(el("div", { class: "rowb" }, b("backup", "Back up"), b("restore", "Restore from a backup"), b("reset", "Start over", "danger")));
+      return out;
+    });
+  }
+  function openCatDialog(id, groupId) {
+    const book = Data.book;
+    const cat = id ? book.cats.find((c) => c.id === id) : null;
+    if (id && !cat) return;
+    const name = el("input", { id: "cd-name", type: "text", maxlength: "60", autocomplete: "off", value: cat ? cat.name : "" });
+    const grp = el("select", { id: "cd-group" }, book.groups.map((g) => el("option", { value: g.id }, g.name)));
+    grp.value = cat ? cat.g : groupId || "";
+    if (!grp.value && book.groups.length) grp.value = book.groups[0].id;
+    const bud = el("input", { id: "cd-budget", class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", value: cat ? C.plain(cat.b) : "" });
+    const cf = el("input", { id: "cd-cf", type: "checkbox", checked: cat ? cat.cf : false });
+    const st = el("input", { id: "cd-start", class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", value: cat && cat.start ? C.plain(cat.start) : "" });
+    const stBox = el("div", { hidden: !cf.checked },
+      el("div", { class: "f" }, el("label", { for: "cd-start" }, "Already set aside"), st),
+      el("p", { class: "help" }, "Money you had saved for this before you started here. Leave it empty if there's none." + (cat && cat.cf ? " Carried forward so far: " + C.fmt(C.carriedNow(book, cat.id)) + "." : "")));
+    cf.addEventListener("change", () => { stBox.hidden = !cf.checked; });
+    const err = el("p", { class: "err", role: "alert", hidden: true });
+    const body = [
+      el("div", { class: "f" }, el("label", { for: "cd-name" }, "Name"), name),
+      el("div", { class: "f" }, el("label", { for: "cd-group" }, "Group"), grp),
+      el("div", { class: "f" }, el("label", { for: "cd-budget" }, "Budget each month"), bud),
+      el("label", { class: "check", for: "cd-cf" }, cf, el("span", null, "Carry what's left forward")),
+      el("p", { class: "help" }, "What you don't spend builds up month after month, and overspending comes out of it. Good for bills that come a few times a year and for things you're saving up for."),
+      stBox, err,
+    ];
+    const fresh = () => (id ? Data.book.cats.find((c) => c.id === id) : null);
+    if (cat) {
+      const step = (dir) => () => { if (C.moveCat(Data.book, id, dir)) putDoc("book"); };
+      body.push(el("div", { class: "rowb" },
+        el("button", { type: "button", class: "btn small", onclick: step(-1) }, "Move up"),
+        el("button", { type: "button", class: "btn small", onclick: step(1) }, "Move down"),
+        el("button", { type: "button", class: "btn small danger", onclick: async () => {
+          const bal = cat.cf ? C.carriedNow(Data.book, id) : 0;
+          const text = ["Receipts already entered under " + cat.name + " stay in their months. You won't be able to choose it for new ones."];
+          if (bal) text.push("It has " + C.fmt(bal) + " carried forward, which drops out of your totals.");
+          if (!(await ask({ title: "Remove " + cat.name + "?", text, yes: "Remove", danger: true }))) return;
+          const now = fresh();
+          if (now) { now.gone = true; putDoc("book"); }
+        } }, "Remove")));
+    }
+    const save = el("button", { type: "button", class: "btn primary", onclick: () => {
+      const nm = name.value.trim();
+      if (!nm) return fail(err, "Give the category a name.", name);
+      if (!grp.value) return fail(err, "Add a group first, then put this category in it.");
+      const b = bud.value.trim() ? C.parseMoney(bud.value) : { ok: true, cents: 0 };
+      if (!b.ok) return fail(err, b.error, bud);
+      if (b.cents < 0) return fail(err, "A budget can't be below zero.", bud);
+      const s = cf.checked && st.value.trim() ? C.parseMoney(st.value) : { ok: true, cents: 0 };
+      if (!s.ok) return fail(err, s.error, st);
+      const cats = Data.book.cats;
+      const now = fresh();
+      if (id && !now) { shut(); return; }
+      if (now) {
+        now.name = nm;
+        now.b = b.cents;
+        now.cf = cf.checked;
+        if (cf.checked) now.start = s.cents;
+        if (now.g !== grp.value) { now.g = grp.value; cats.splice(cats.indexOf(now), 1); cats.push(now); }
+      } else {
+        cats.push({ id: C.newId("c"), g: grp.value, name: nm, b: b.cents, cf: cf.checked, start: cf.checked ? s.cents : 0, gone: false });
+      }
+      putDoc("book");
+      shut();
+    } }, cat ? "Save" : "Add category");
+    openDialog({ title: cat ? "Edit category" : "New category", body, actions: [save, cancelBtn()] });
+    if (!cat) name.focus();
+  }
+  function openGroupDialog(id) {
+    const book = Data.book;
+    const g = id ? book.groups.find((x) => x.id === id) : null;
+    if (id && !g) return;
+    const name = el("input", { id: "gd-name", type: "text", maxlength: "60", autocomplete: "off", value: g ? g.name : "" });
+    const err = el("p", { class: "err", role: "alert", hidden: true });
+    const body = [el("div", { class: "f" }, el("label", { for: "gd-name" }, "Group name"), name), err];
+    const fresh = () => (id ? Data.book.groups.find((x) => x.id === id) : null);
+    if (g) {
+      const inUse = book.cats.some((c) => c.g === id && !c.gone);
+      const step = (dir) => () => { if (C.moveGroup(Data.book, id, dir)) putDoc("book"); };
+      body.push(el("div", { class: "rowb" },
+        el("button", { type: "button", class: "btn small", onclick: step(-1) }, "Move up"),
+        el("button", { type: "button", class: "btn small", onclick: step(1) }, "Move down"),
+        el("button", { type: "button", class: "btn small danger", disabled: inUse, onclick: () => {
+          const now = fresh();
+          if (now && !Data.book.cats.some((c) => c.g === id && !c.gone)) { Data.book.groups.splice(Data.book.groups.indexOf(now), 1); putDoc("book"); }
+          shut();
+        } }, "Remove group")));
+      if (inUse) body.push(el("p", { class: "help" }, "To remove this group, first move its categories to another group or remove them."));
+    }
+    const save = el("button", { type: "button", class: "btn primary", onclick: () => {
+      const nm = name.value.trim();
+      if (!nm) return fail(err, "Give the group a name.", name);
+      const now = fresh();
+      if (id && !now) { shut(); return; }
+      if (now) now.name = nm; else Data.book.groups.push({ id: C.newId("g"), name: nm });
+      putDoc("book");
+      shut();
+    } }, g ? "Save" : "Add group");
+    openDialog({ title: g ? "Edit group" : "New group", body, actions: [save, cancelBtn()] });
+    if (!g) name.focus();
+  }
+
+  /* ----- starting, backing up, restoring, starting over ----- */
+  function openStart() {
+    if (S.mode !== "sample" || S.gate !== "start") return;
+    if (S.acct && !S.acct.user) { openAuth("up"); return; }
+    const cloud = S.target && S.target.kind === "cloud";
+    const choice = (title, text, fn) => el("button", { type: "button", class: "choice", onclick: fn }, el("b", null, title), el("span", null, text));
+    openDialog({ title: "Start my budget", body: [
+      el("p", null, cloud ? (S.acct ? "Your budget will be saved to your account, so it opens on any device where you sign in." : "Your budget will be saved to your Claude account, private to you.") : "Your budget will be saved in this browser, on this device. Nobody else can open it."),
+      choice("Begin with common household categories", "Home, car, bills, food and so on. Rename, remove or add to them as you like.", () => { beginMine(C.starter(Date.now(), false, C.newId), []); shut(); nav("setup"); toast("Your budget is ready. Give each category a monthly amount."); }),
+      choice("Begin with an empty list", "Build your own groups and categories from nothing.", () => { beginMine(C.emptyBook(Date.now()), []); shut(); nav("setup"); toast("Your budget is ready. Add your first group."); }),
+      choice("Restore from a backup", "Bring in a budget you saved from this page before.", openRestore),
+    ] });
+  }
+  async function openBackup(source) {
+    if (!source && Data.saveState === "saving") { toast("Still saving your last change. Try again in a moment."); return; }
+    const wait = el("p", { role: "status" }, "Gathering your budget\u2026");
+    const token = openDialog({ title: "Back up", body: wait, actions: [cancelBtn("Close")] });
+    let all = null;
+    try { all = source || (await exportAll()); } catch (e) {}
+    if (dlg._token !== token || !dlg.open) return;
+    if (!all || !all.book) { wait.textContent = all ? "There's nothing to back up yet." : "Couldn't gather your budget. Check your connection and try again."; return; }
+    const pack = C.makeBackup(all.book, all.months, new Date().toISOString());
+    const text = JSON.stringify(pack);
+    const fileName = "carry-it-forward-backup-" + today() + ".json";
+    const area = el("textarea", { id: "bk-text", rows: "5", readOnly: true, value: text });
+    const said = el("p", { class: "help", role: "status" });
+    const copy = el("button", { type: "button", class: "btn", onclick: async () => {
+      try { await navigator.clipboard.writeText(text); said.textContent = "Copied. Paste it into a note or an email to yourself."; }
+      catch (e) { area.focus(); area.select(); said.textContent = "Couldn't copy for you. The text is selected, so copy it from the box."; }
+    } }, "Copy the backup");
+    const save = el("button", { type: "button", class: "btn primary", hidden: true }, "Save as a file");
+    const n = pack.months.reduce((s, d) => s + d.r.length, 0);
+    const shown = openDialog({ title: "Back up", body: [
+      el("p", null, "A backup holds all of your categories, budgets and entries (" + n + " so far) as one piece of text. Keep it somewhere safe. You can restore it here or on another device."),
+      el("div", { class: "f" }, el("label", { for: "bk-text" }, "Your backup"), area),
+      said,
+    ], actions: [save, copy, cancelBtn("Done")] });
+    if (!inRuntime) {
+      save.hidden = false;
+      save.addEventListener("click", () => {
+        const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: fileName });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        said.textContent = "Saved as " + fileName + ".";
+      });
+      return;
+    }
+    let dl = null;
+    try { dl = await Promise.race([window.claude.use("downloads"), sleep(8000).then(() => null)]); } catch (e) {}
+    if (!dl || dlg._token !== shown) return;
+    save.hidden = false;
+    save.addEventListener("click", async () => {
+      try { await dl.save({ filename: fileName, data: text }); said.textContent = "Saved as " + fileName + "."; }
+      catch (e) { said.textContent = e && e.code === "declined" ? "" : "Couldn't save a file from here. Copy the backup instead."; }
+    });
+  }
+  function openRestore() {
+    const mine = S.mode === "mine";
+    const file = el("input", { id: "rs-file", type: "file", accept: ".json,.txt,application/json,text/plain" });
+    const area = el("textarea", { id: "rs-text", rows: "5", placeholder: "Paste the backup text here" });
+    const said = el("p", { class: "help", role: "status" });
+    const err = el("p", { class: "err", role: "alert", hidden: true });
+    let found = null;
+    const go = el("button", { type: "button", class: "btn " + (mine ? "danger" : "primary"), disabled: true }, mine ? "Replace my budget with this" : "Use this backup");
+    const check = (text) => {
+      const r = C.readBackup(text);
+      found = r.ok ? r : null;
+      go.disabled = !r.ok;
+      err.hidden = r.ok;
+      said.textContent = "";
+      if (!r.ok) { err.textContent = r.error; return; }
+      const made = r.exported ? C.shortDate(Date.parse(r.exported)) : "";
+      said.textContent = "Found a backup" + (made ? " from " + made : "") + ": " + r.book.cats.filter((c) => !c.gone).length + " categories, " + r.months.length + " months, " + r.entries + " entries.";
+    };
+    file.addEventListener("change", async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      try { check(await f.text()); } catch (e) { err.textContent = "Couldn't read that file."; err.hidden = false; }
+    });
+    area.addEventListener("input", () => { if (area.value.trim()) check(area.value); else { found = null; go.disabled = true; err.hidden = true; said.textContent = ""; } });
+    go.addEventListener("click", async () => {
+      if (!found) return;
+      go.disabled = true;
+      await replaceAll(found.book, found.months);
+      shut();
+      nav("budget");
+      toast("Backup restored.");
+    });
+    openDialog({ title: "Restore from a backup", body: [
+      el("p", null, mine ? "Restoring replaces everything in your budget now with what's in the backup." : "Choose the backup file, or paste its text."),
+      el("div", { class: "f" }, el("label", { for: "rs-file" }, "Backup file"), file),
+      el("div", { class: "f" }, el("label", { for: "rs-text" }, "Or the backup text"), area),
+      said, err,
+    ], actions: [go, cancelBtn()] });
+  }
+  async function askReset() {
+    const where = Data.store.kind === "cloud" ? acctName() : "this browser";
+    if (!(await ask({ title: "Start over?", text: ["This erases every category, budget and receipt from " + where + ". It can't be undone.", "If there's any chance you'll want them again, make a backup first."], yes: "Erase everything", danger: true }))) return;
+    await wipeAll();
+    nav("budget");
+    toast("Everything was erased.");
+  }
+
+  /* ---------- what each control does ---------- */
+  const ACT = {
+    shut,
+    start: openStart,
+    here() { S.target = Local; if (Local.read("book")) adopt(Local); else showSample("start"); },
+    step(t) {
+      const n = t.dataset.n;
+      const box = t.closest(".mbar");
+      for (const m of Object.keys(Data.mstate)) if (Data.mstate[m] === "error") delete Data.mstate[m];
+      S.ui.m = n === "now" ? thisMonth() : C.addMonths(S.ui.m, +n);
+      if (!Data.sample) S.ui.sampleMonth = false;
+      render();
+      const again = box && box.querySelector('[data-n="' + n + '"]');
+      if (again) again.focus();
+    },
+    "month-retry"() { delete Data.mstate[S.ui.m]; emit(); },
+    cat(t) { openCatSheet(t.dataset.id); },
+    entry(t) { editEntry(t.dataset.m, t.dataset.id); },
+    close: askClose,
+    async reopen() {
+      const m = S.ui.m;
+      if (await ask({ title: "Reopen " + C.monthLabel(m) + "?", text: "Its receipts can be changed again, and what it carried forward is taken back until you close it.", yes: "Reopen " + C.monthName(m) })) reopenMonth(m);
+    },
+    "line-add"() {
+      const d = readReceipt();
+      d.lines.push({ cat: "", amt: "" });
+      drawLines(d.lines);
+      syncReceipt();
+      $("rf-lc" + (d.lines.length - 1)).focus();
+    },
+    "line-del"(t) {
+      const d = readReceipt();
+      d.lines.splice(+t.dataset.i, 1);
+      drawLines(d.lines);
+      syncReceipt();
+    },
+    "line-rest"() {
+      const d = readReceipt();
+      const s = splitState(d);
+      if (!s.amt.ok || s.bad || !d.lines.length) return;
+      const last = d.lines[d.lines.length - 1];
+      const now = last.amt.trim() ? C.parseMoney(last.amt).cents : 0;
+      if (now + s.diff < 0) return;
+      last.amt = C.plain(now + s.diff);
+      drawLines(d.lines);
+      syncReceipt();
+    },
+    "rf-cancel"() { S.ui.rd = blankReceipt(); fillReceipt(S.ui.rd); $("rf-err").hidden = true; nav(S.ui.back); },
+    async "rf-del"() { if (await deleteEntry(S.ui.rd, "receipt")) { S.ui.rd = blankReceipt(); fillReceipt(S.ui.rd); toast("Receipt deleted."); nav(S.ui.back); } },
+    "nf-cancel"() { S.ui.nd = blankIncome(); fillIncome(S.ui.nd); $("nf-err").hidden = true; },
+    async "nf-del"() { if (await deleteEntry(S.ui.nd, "income entry")) { S.ui.nd = blankIncome(); fillIncome(S.ui.nd); toast("Income entry deleted."); } },
+    "cat-edit"(t) { openCatDialog(t.dataset.id); },
+    "cat-new"(t) { openCatDialog(null, t.dataset.g); },
+    "cat-back"(t) { const c = Data.book.cats.find((x) => x.id === t.dataset.id); if (c) { c.gone = false; putDoc("book"); } },
+    "group-edit"(t) { openGroupDialog(t.dataset.id); },
+    "group-new"() { openGroupDialog(null); },
+    backup() { openBackup(); },
+    restore: openRestore,
+    reset: askReset,
+    move: moveToAccount,
+    "move-later"() { S.ui.moveLater = true; emit(); },
+    "note-ok"() { Local.flag("note1", "1"); $("banner")._sig = null; emit(); },
+    "retry-save"() { for (const [id, e] of Data.entries) if (e.err) { e.err = null; e.dirty = true; flush(id).catch(() => {}); } },
+    async "extra-backup"() { const all = await exportAll(Local); openBackup(all); },
+    "acct-up"() { openAuth("up"); },
+    "acct-in"() { openAuth("in"); },
+    "acct-out"() { signOut(); },
+    "acct-pass"() { openPassword("change"); },
+    "acct-retry"() {
+      if (!S.acct) return;
+      if (S.acct.user && !S.acct.down) { enterAccount(S.acct.user); return; }
+      if (S.mode === "stuck") S.mode = "wait";
+      emit();
+      connectAccount();
+    },
+    async "acct-again"() {
+      if (!S.acct || !sb) return;
+      ownAuth++;
+      try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+      ownAuth--;
+      leaveAccount("");
+      openAuth("in");
+    },
+    async "extra-delete"() {
+      if (!(await ask({ title: "Delete the budget in this browser?", text: "This removes the separate budget saved in this browser. The one in " + acctName() + " isn't touched.", yes: "Delete it", danger: true }))) return;
+      for (const x of Local.all()) Local.remove(x.id);
+      S.localExtra = false;
+      emit();
+    },
+  };
+  const RENDER = { budget: renderBudget, receipt: renderReceiptForm, income: renderIncome, receipts: renderReceipts, setup: renderSetup, help() { $("help-acct").hidden = !S.acct; } };
+
+  function bind() {
+    document.addEventListener("click", (ev) => {
+      hideTip();
+      const t = ev.target.closest && ev.target.closest("[data-act]");
+      if (t && ACT[t.dataset.act]) ACT[t.dataset.act](t, ev);
+    });
+    window.addEventListener("hashchange", () => {
+      const h = (location.hash || "").slice(1);
+      if (VIEWS.includes(h) && h !== S.ui.view) { S.ui.view = h; window.scrollTo(0, 0); }
+      hideTip();
+      emit();
+    });
+    /* amounts tidy themselves up when you leave the box: 12.5 becomes 12.50 */
+    document.addEventListener("change", (ev) => {
+      const t = ev.target;
+      if (!t.classList || !t.classList.contains("amt") || t.dataset.budget) return;
+      const v = C.parseMoney(t.value);
+      if (v.ok) t.value = C.plain(v.cents);
+    });
+    const rf = $("rf");
+    rf.addEventListener("input", () => { $("rf-err").hidden = true; syncReceipt(); });
+    rf.addEventListener("change", (ev) => {
+      if (ev.target.id === "rf-split" && ev.target.checked) {
+        /* carry the category already chosen into the first part */
+        const d = readReceipt();
+        if (d.cat && d.lines.every((l) => !l.cat && !l.amt.trim())) { d.lines[0].cat = d.cat; drawLines(d.lines); }
+      }
+      syncReceipt();
+    });
+    rf.addEventListener("submit", submitReceipt);
+    const nf = $("nf");
+    nf.addEventListener("input", () => { $("nf-err").hidden = true; syncIncome(); });
+    nf.addEventListener("submit", submitIncome);
+    $("fl-cat").addEventListener("change", (ev) => { S.ui.fcat = ev.target.value; emit(); });
+    $("fl-q").addEventListener("input", (ev) => { S.ui.fq = ev.target.value; emit(); });
+    const su = $("su-list");
+    su.addEventListener("change", (ev) => {
+      const t = ev.target;
+      const id = t.dataset && t.dataset.budget;
+      const cat = id && Data.book.cats.find((c) => c.id === id);
+      if (!cat) return;
+      const v = t.value.trim() ? C.parseMoney(t.value) : { ok: true, cents: 0 };
+      if (!v.ok || v.cents < 0) { toast(v.ok ? "A budget can't be below zero." : v.error); t.value = C.plain(cat.b); return; }
+      t.value = C.plain(v.cents);
+      if (v.cents !== cat.b) { cat.b = v.cents; putDoc("book"); }
+    });
+    su.addEventListener("focusin", (ev) => { if (ev.target.dataset && ev.target.dataset.budget) ev.target.select(); });
+    su.addEventListener("focusout", emit);
+    su.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" || !(ev.target.dataset && ev.target.dataset.budget)) return;
+      ev.preventDefault();
+      const all = [...su.querySelectorAll("[data-budget]")];
+      const next = all[all.indexOf(ev.target) + 1];
+      if (next) next.focus(); else ev.target.blur();
+    });
+    dlg.addEventListener("close", () => { const f = dlg._onClose; dlg._onClose = null; if (f) f(); });
+    dlg.addEventListener("click", (ev) => { if (ev.target === dlg) shut(); });
+    dlg.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" || ev.target.tagName !== "INPUT" || ev.target.type === "file") return;
+      const main = $("dlg-foot").querySelector(".btn.primary:not([disabled])");
+      if (main) { ev.preventDefault(); main.click(); }
+    });
+    document.addEventListener("pointerover", (ev) => { const t = ev.pointerType === "mouse" && ev.target.closest && ev.target.closest(".bar"); if (t) showTip(t, ev.clientX); else if (ev.pointerType === "mouse") hideTip(); });
+    document.addEventListener("focusin", (ev) => { const t = ev.target.closest && ev.target.closest(".bar"); if (t && t.matches(":focus-visible")) showTip(t); else hideTip(); });
+    window.addEventListener("scroll", hideTip, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) emit(); });
+  }
+
+  /* A new version of this page reloads it for whoever has it open. Hand back the view, the month and anything half typed. */
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => S.ui);
+  if (hot && hot.ready) { hot.ready(start); setTimeout(() => start({}), 4000); }
+  else if (inRuntime) start((hot && hot.data) || {});
+  else loadSite().then(() => start({}));
+})();
+</script>
+</body>
+</html>
