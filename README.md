@@ -2,9 +2,17 @@
 
 A simple monthly household budget. Set an amount for each category, enter receipts and income, and see what's left. Closing a month carries leftover money forward.
 
-The site is two files:
+The site: https://nathanjoel22.github.io/CarryItForward/
+
+## What's here
 
 - `index.html` is the whole app.
 - `config.js` holds the two settings that switch on accounts: a Supabase project address and its publishable key. With both left empty the app still works, and keeps each budget in the browser it was made in.
+- `supabase-setup.sql` creates the one database table that accounts use, and the rules that keep each person's rows to themselves. Run it once in the Supabase SQL Editor.
+- `apple-touch-icon.png` is the icon a phone shows when the site is added to its home screen.
+
+## Accounts
+
+With `config.js` filled in, people sign up with an email and a password, and their budget follows them to any device. "Forgot password?" emails a link that opens the site and asks for a new password. That email is sent by the Supabase project, which needs a mailbox to send from (Authentication > Emails > SMTP Settings).
 
 Never put a Supabase secret key in this repository. Everything here is public.

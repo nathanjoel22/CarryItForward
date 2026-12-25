@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carry It Forward budget</title>
+<meta name="description" content="A simple monthly household budget. Set an amount for each category, enter receipts and income, and see what is left. Closing a month carries leftover money forward.">
+<meta property="og:title" content="Carry It Forward">
+<meta property="og:description" content="A simple monthly household budget that carries what is left forward.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#E9F0E4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101713">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2540'/%3E%3Cpath d='M8 12h13m-5-5 5 5-5 5' fill='none' stroke='%23F7FAF3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 23h16' stroke='%238EAEFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Carry It Forward is a simple monthly household budget. You set an amount for each category, enter receipts and income, and see what is left; closing a month carries leftover money forward into each category's running balance. It looks like a ruled ledger page with a receipt-slip entry form. Other names: envelope budget, expense tracker, spending ledger, sinking funds.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -1047,7 +1054,7 @@ const Core = (() => {
     };
     async function look(now) {
       if (stopped || looking || !subs.size) return;
-      if (!now && (document.hidden || Date.now() - last < 4000)) return;
+      if (!now && (document.hidden || Date.now() - last < 1500)) return;
       looking = true;
       last = Date.now();
       try {
@@ -1314,7 +1321,12 @@ const Core = (() => {
     }
     e.writing = false;
     if (failed) saveFailed(id, e, failed);
-    else if (e.skipped) { e.skipped = false; reconcile(id, e); }
+    else {
+      /* nothing left to save, which also covers a save whose answer was lost and turned out to have landed */
+      e.err = null;
+      e.tries = 0;
+      if (e.skipped) { e.skipped = false; reconcile(id, e); }
+    }
     saveTick();
   }
   function saveFailed(id, e, err) {
@@ -1859,6 +1871,21 @@ const Core = (() => {
     leaveAccount("Signed out.");
   }
 
+  /* Signed in with nothing saved yet: whenever the page comes back into view, look again in case the budget was started on another device. */
+  let peeking = false;
+  async function peek() {
+    const store = S.cloud;
+    if (peeking || !S.acct || !S.acct.user || !store || !store.cas || S.mode !== "sample" || S.gate !== "start" || S.busy || dlg.open || document.hidden) return;
+    peeking = true;
+    let found = null;
+    try { found = await store.probe("book"); } catch (e) {}
+    peeking = false;
+    if (!found || S.cloud !== store || S.mode !== "sample" || dlg.open) return;
+    Local.flag("hint", "cloud");
+    await adopt(store);
+    toast("Your budget was started on another device. It's showing here now.");
+  }
+
   /* A link from an email that already carries a sign-in is used here. One that still has to be checked waits for a button. */
   async function openLink() {
     const l = Link;
@@ -1918,12 +1945,12 @@ const Core = (() => {
   }
   function passwordBox(id, fresh) {
     const input = el("input", { id, type: "password", autocomplete: fresh ? "new-password" : "current-password", autocapitalize: "none", spellcheck: "false", maxlength: "200" });
-    const show = el("button", { type: "button", class: "linkbtn", "aria-pressed": "false", "aria-label": "Show password" }, "Show");
+    const show = el("button", { type: "button", class: "linkbtn", "aria-label": "Show password" }, "Show");
     show.addEventListener("click", () => {
       const on = input.type === "password";
       input.type = on ? "text" : "password";
       show.textContent = on ? "Hide" : "Show";
-      show.setAttribute("aria-pressed", String(on));
+      show.setAttribute("aria-label", on ? "Hide password" : "Show password");
     });
     return { input, row: el("div", { class: "pw" }, input, show) };
   }
@@ -1941,7 +1968,7 @@ const Core = (() => {
       openDialog({ title: mode === "expired" ? "That link has expired" : "Check your email", body, actions: [more, cancelBtn("Close")] });
       return;
     }
-    const email = el("input", { id: "au-email", type: "email", inputmode: "email", autocomplete: mode === "in" ? "username" : "email", autocapitalize: "none", spellcheck: "false", maxlength: "254", value: keep || "" });
+    const email = el("input", { id: "au-email", type: "email", inputmode: "email", autocomplete: mode === "forgot" ? "email" : "username", autocapitalize: "none", spellcheck: "false", maxlength: "254", value: keep || "" });
     const pw = mode === "forgot" ? null : passwordBox("au-pass", mode === "up");
     const err = el("p", { class: "err", role: "alert", hidden: true });
     const label = mode === "up" ? "Create account" : mode === "in" ? "Sign in" : "Send reset link";
@@ -3041,7 +3068,8 @@ const Core = (() => {
     document.addEventListener("pointerover", (ev) => { const t = ev.pointerType === "mouse" && ev.target.closest && ev.target.closest(".bar"); if (t) showTip(t, ev.clientX); else if (ev.pointerType === "mouse") hideTip(); });
     document.addEventListener("focusin", (ev) => { const t = ev.target.closest && ev.target.closest(".bar"); if (t && t.matches(":focus-visible")) showTip(t); else hideTip(); });
     window.addEventListener("scroll", hideTip, { passive: true });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) emit(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { emit(); peek(); } });
+    window.addEventListener("focus", peek);
   }
 
   /* A new version of this page reloads it for whoever has it open. Hand back the view, the month and anything half typed. */
