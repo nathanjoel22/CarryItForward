@@ -237,6 +237,13 @@ main{position:relative;padding-bottom:28px}
 </style>
 <style>
 .home{display:grid;gap:18px;max-width:760px}
+.gtabs{display:flex;flex-wrap:wrap;gap:8px}
+.gtab{min-height:40px;max-width:100%;padding:6px 14px;border:1px solid var(--rule-2);border-radius:20px;background:var(--sheet);color:var(--ink);font-size:14.5px;font-weight:500;overflow-wrap:anywhere;cursor:pointer}
+.gtab:hover{border-color:var(--ink)}
+.gtab[aria-pressed="true"]{border-color:var(--btn);background:var(--btn);color:var(--on-btn)}
+.tools{display:flex;gap:18px;padding:2px 10px 6px;border-bottom:1px solid var(--pen-wash)}
+.nm .ed{color:var(--pen);text-decoration:underline;text-underline-offset:3px}
+.rowb.foot{margin:0;padding:14px}
 .snap{padding:18px 16px 16px;border-top:3px solid var(--gold)}
 .snap h3{margin:0 0 8px;font:600 18px/1.25 var(--display)}
 .snap p{margin:0 0 14px;font-size:14.5px}
@@ -283,7 +290,9 @@ main{position:relative;padding-bottom:28px}
 <section class="view" id="v-home" hidden>
   <div class="mbar" id="mb-home"></div>
   <div class="home">
+    <div class="gtabs" id="gtabs" role="group" aria-label="Show one group"></div>
     <section class="sheet snap" aria-labelledby="snap-h"><h2 class="sr" id="snap-h">The month at a glance</h2><div id="snap"></div></section>
+    <section class="sheet" id="left-box" aria-labelledby="left-h"><h2 id="left-h">Left to spend</h2><div id="left"></div></section>
     <section class="sheet box" id="pie-box" aria-labelledby="pie-h"><h2 id="pie-h">Spending by category</h2><div id="pie"></div></section>
   </div>
 </section>
@@ -465,7 +474,7 @@ main{position:relative;padding-bottom:28px}
       <li>Enter receipts as you spend. Each one comes out of its category. One receipt can be split between several categories.</li>
       <li>The Budget page shows what's left in every category. The line under a category inks in as its budget is used, and turns red when you've gone over.</li>
       <li>Enter paychecks and other money coming in under Income, and the Budget page shows what you saved.</li>
-      <li>The first page you see is Home: income against expenses for the month, whether you've saved or are running a deficit, and a pie chart of where the money went. The house at the top takes you back there from anywhere.</li>
+      <li>The first page you see is Home: income against expenses for the month, whether you've saved or are running a deficit, how much of the budget is left in each group, and a pie chart of where the money went. The buttons across the top of it show one group at a time, with what's left in each of its categories, and Edit categories there lets you change a budget or remove a category. The house at the top takes you back there from anywhere.</li>
     </ol>
     <h2>Carrying forward</h2>
     <p>Some money isn't meant to be spent this month: the insurance bill that comes twice a year, Christmas, the car repair you know is coming. Turn on “Carry what's left forward” for those categories in Set up.</p>
@@ -1562,7 +1571,7 @@ const Core = (() => {
     stuck: "",         /* why the account couldn't be opened */
     site: "",          /* what is wrong with this site's account settings, if anything */
     /* ui is what survives a reload of the page: which view, which month, and anything half typed */
-    ui: { view: "home", m: "", sampleMonth: false, back: "receipts", fcat: "", fq: "", rd: null, nd: null, moveLater: false },
+    ui: { view: "home", m: "", sampleMonth: false, back: "receipts", fcat: "", fq: "", grp: "", edit: false, rd: null, nd: null, moveLater: false },
   };
   const Local = makeLocalStore();
 
@@ -2118,6 +2127,8 @@ const Core = (() => {
     S.door = { mode: mode || "in", keep: keep || "", focus: !!focus, here: !!Local.read("book"), drawn: false };
     /* whoever was here before leaves nothing behind in the page: every screen is drawn again, empty, behind the sign-in page */
     S.ui.fq = "";
+    S.ui.grp = "";
+    S.ui.edit = false;
     if (!C.isMonth(S.ui.m)) S.ui.m = thisMonth();
     resetDrafts();
     for (const v of VIEWS) { try { RENDER[v](); } catch (e) { console.error("redraw", v, e); } }
@@ -2491,7 +2502,7 @@ const Core = (() => {
       const sig = waitSig(m);
       draw(snap, sig, () => waitNote(m));
       draw(pie, sig, () => null);
-      $("pie-box").hidden = true;
+      $("pie-box").hidden = $("left-box").hidden = $("gtabs").hidden = true;
       return;
     }
     const v = C.monthView(Data.book, Data.months[m], m);
@@ -2499,7 +2510,30 @@ const Core = (() => {
     const month = C.monthName(m);
     const blank = !v.entries && !Data.book.cats.some((c) => !c.gone);
     const link = (href, label, cls) => el("a", { class: cls, href }, label);
-    draw(snap, sig, () => {
+    /* one group picked out, or none for the whole month; a group with nothing to show this month falls back to the whole */
+    const key = (g) => g.id || "-";
+    const grp = v.groups.find((g) => key(g) === S.ui.grp) || null;
+    const gsig = sig + "|" + (grp ? key(grp) : "");
+    $("gtabs").hidden = $("left-box").hidden = !v.groups.length;
+    draw($("gtabs"), gsig, () => [{ id: "", name: "All" }].concat(v.groups).map((g, i) => el("button", { type: "button", class: "gtab", "data-act": "group-tab", "data-g": i ? key(g) : "", "aria-pressed": String(i ? g === grp : !grp) }, g.name)));
+    $("left-h").textContent = grp ? "Categories in " + grp.name : "Left to spend";
+    draw($("left"), gsig + S.ui.edit, () => (grp ? groupNodes(grp, v.closed) : [leftHead("Group"), v.groups.map((g) => groupRow(g, key(g))), totalRow(v.tot)]));
+    $("pie-h").textContent = grp ? "Spending in " + grp.name : "Spending by category";
+    draw(snap, gsig, () => {
+      if (grp) {
+        const over = grp.left < 0;
+        const figure = C.fmt(Math.abs(grp.left), { symbol: true });
+        const used = grp.budget > 0 ? Math.round((grp.spent / grp.budget) * 100) : grp.spent > 0 ? 100 : 0;
+        const bar = el("i");
+        bar.style.width = Math.max(0, Math.min(100, used)) + "%";
+        return [
+          el("p", { class: "snap-l" }, (over ? "Over budget in " : m < thisMonth() ? "Left in " : "Left to spend in ") + grp.name + (m === thisMonth() ? "" : ", " + month)),
+          el("p", { class: "snap-n" + (over ? " neg" : "") + (figure.length > 10 ? " long" : "") }, figure),
+          el("div", { class: "track" + (over ? " over" : ""), "aria-hidden": "true" }, bar),
+          el("p", { class: "cap" }, grp.budget > 0 ? (grp.spent > 0 ? used + "% of the budget is spent." : "Nothing spent yet.") : ["No budget set for " + grp.name + " yet. ", link("#setup", "Set amounts", "linkbtn")]),
+          el("dl", { class: "kpi" }, el("div", null, el("dt", null, "Budget"), el("dd", null, C.fmt(grp.budget, { symbol: true }))), el("div", null, el("dt", null, "Spent"), el("dd", null, C.fmt(grp.spent, { symbol: true })))),
+        ];
+      }
       if (blank) return [el("h3", null, "Your budget is empty"), el("p", null, "Add your groups and categories first. Then enter income and receipts, and this page shows how the month is going."), el("div", { class: "rowb" }, link("#setup", "Set up categories", "btn primary"))];
       if (!v.entries) return [el("h3", null, "Nothing entered for " + month + " yet"), el("p", null, "Enter income and receipts, and this page shows whether you're saving or running a deficit."), el("div", { class: "rowb" }, link("#receipt", "Add a receipt", "btn primary"), link("#income", "Add income", "btn"))];
       const spent = v.tot.spent;
@@ -2521,8 +2555,8 @@ const Core = (() => {
       return out;
     });
     $("pie-box").hidden = blank;
-    const split = C.spendingParts(v, 6);
-    if (draw(pie, sig, () => (split.parts.length ? pieNodes(split, m) : el("p", { class: "empty" }, "No expenses entered for " + month + " yet.")))) pie._on = null;
+    const split = C.spendingParts(grp ? { groups: [grp] } : v, 6);
+    if (draw(pie, gsig, () => (split.parts.length ? pieNodes(split, m) : el("p", { class: "empty" }, "No expenses entered " + (grp ? "in " + grp.name + " " : "") + "for " + month + " yet.")))) pie._on = null;
   }
   function renderBudget() {
     const m = S.ui.m;
@@ -2557,20 +2591,49 @@ const Core = (() => {
   }
   function ledgerNodes(v) {
     if (!v.rows.length) return el("p", { class: "empty" }, "No categories yet. Add some in Set up, then come back.");
-    const out = [el("div", { class: "lhead", "aria-hidden": "true" }, el("span", null, "Category"), el("span", { class: "c-budget" }, "Budget"), el("span", { class: "c-spent" }, "Spent"), el("span", { class: "c-left" }, "Left"), el("span", { class: "c-carried" }, "Carried fwd"))];
+    const out = [leftHead("Category")];
     for (const g of v.groups) {
       out.push(el("div", { class: "grp" }, el("span", { class: "g-name" }, g.name), el("span", { class: "c-budget num" }, C.fmt(g.budget)), el("span", { class: "c-spent num" }, C.fmt(g.spent)), el("span", { class: "c-left num" }, C.fmt(g.left)), el("span", { class: "c-carried" })));
       for (const r of g.rows) out.push(catRow(r));
     }
-    const t = v.tot;
-    out.push(el("div", { class: "row total" },
+    out.push(totalRow(v.tot));
+    return out;
+  }
+  function leftHead(what) {
+    return el("div", { class: "lhead", "aria-hidden": "true" }, el("span", null, what), el("span", { class: "c-budget" }, "Budget"), el("span", { class: "c-spent" }, "Spent"), el("span", { class: "c-left" }, "Left"), el("span", { class: "c-carried" }, "Carried fwd"));
+  }
+  function totalRow(t) {
+    return el("div", { class: "row total" },
       el("span", { class: "c-name" }, "Total"),
       el("span", { class: "c-budget num" }, el("b", null, C.fmt(t.budget))),
       el("span", { class: "c-spent num" }, el("b", null, C.fmt(t.spent))),
       el("span", { class: "c-left num" + (t.left < 0 ? " neg" : "") }, el("b", null, C.fmt(t.left))),
       el("span", { class: "c-carried num" }, t.anyCf ? el("b", null, C.fmt(t.carried)) : null),
-      el("span", { class: "c-sub num" }, C.fmt(t.spent) + " of " + C.fmt(t.budget))));
+      el("span", { class: "c-sub num" }, C.fmt(t.spent) + " of " + C.fmt(t.budget)));
+  }
+  /* one group's categories, with a way to budget the ones that have no amount, and to change or remove any of them */
+  function groupNodes(g, closed) {
+    const act = (name, id, label, say) => el("button", { type: "button", class: "linkbtn", "data-act": name, "data-id": id, "aria-label": say }, label);
+    const out = [leftHead("Category")];
+    for (const r of g.rows) {
+      out.push(catRow(r));
+      if (closed || r.gone || !r.id) continue;
+      const none = !r.budget;
+      if (none || S.ui.edit) out.push(el("div", { class: "tools" }, act("cat-budget", r.id, none ? "Set a budget" : "Change budget", (none ? "Set a budget for " : "Change the budget for ") + r.name), S.ui.edit ? act("cat-remove", r.id, "Remove", "Remove " + r.name) : null));
+    }
+    out.push(el("div", { class: "rowb foot" },
+      closed ? null : el("button", { type: "button", class: "btn small", "data-act": "cats-edit", "aria-pressed": String(S.ui.edit) }, S.ui.edit ? "Done" : "Edit categories"),
+      g.id ? el("button", { type: "button", class: "btn small", "data-act": "cat-new", "data-g": g.id }, "Add a category") : null));
     return out;
+  }
+  /* a whole group as one row; choosing it opens the group's own tab */
+  function groupRow(g, key) {
+    const own = g.rows.filter((r) => r.cf);
+    const row = catRow({ id: "", name: g.name, budget: g.budget, spent: g.spent, left: g.left, cf: own.length > 0, carried: own.reduce((n, r) => n + r.carried, 0) });
+    row.dataset.act = "group-tab";
+    row.dataset.g = key;
+    row.removeAttribute("data-id");
+    return row;
   }
   function catRow(r) {
     const over = r.left < 0;
@@ -2946,7 +3009,8 @@ const Core = (() => {
         shut();
         nav("receipt");
       } }, "Add a receipt"));
-      actions.push(el("button", { type: "button", class: "btn", onclick: () => openBudgetDialog(id) }, "Change budget"));
+      actions.push(el("button", { type: "button", class: "btn", onclick: () => openBudgetDialog(id) }, r.budget ? "Change budget" : "Set a budget"));
+      actions.push(el("button", { type: "button", class: "btn danger", onclick: () => removeCat(id) }, "Remove"));
     }
     openDialog({ title: r.name, body: [el("p", { class: "help" }, C.monthLabel(m) + (v.closed ? ", closed" : "")), kv, el("h3", null, "Receipts"), list], actions });
   }
@@ -2956,7 +3020,7 @@ const Core = (() => {
     const month = Data.months[m];
     if (!cat || !month || C.closedRec(Data.book, m)) return;
     const own = C.has(month.o, id);
-    const amt = el("input", { id: "bd-amt", class: "amt", type: "text", inputmode: "decimal", autocomplete: "off", value: C.plain(C.budgetFor(Data.book, month, m, cat)) });
+    const amt = el("input", { id: "bd-amt", class: "amt", type: "text", inputmode: "decimal", autocomplete: "off", value: C.budgetFor(Data.book, month, m, cat) ? C.plain(C.budgetFor(Data.book, month, m, cat)) : "", placeholder: "0.00" });
     const every = el("input", { id: "bd-every", type: "radio", name: "bd-scope", checked: !own });
     const once = el("input", { id: "bd-once", type: "radio", name: "bd-scope", checked: own });
     const err = el("p", { class: "err", role: "alert", hidden: true });
@@ -2993,7 +3057,7 @@ const Core = (() => {
     if (!typing) draw(list, JSON.stringify([book.groups, book.cats, book.closed]), () => {
       const out = [];
       const rowOf = (c) => el("div", { class: "su-c" },
-        el("button", { type: "button", class: "nm", "data-act": "cat-edit", "data-id": c.id }, el("span", null, c.name), c.cf ? el("small", null, "Carries forward. " + C.fmt(C.carriedNow(book, c.id)) + " so far.") : null),
+        el("button", { type: "button", class: "nm", "data-act": "cat-edit", "data-id": c.id }, el("span", null, c.name), c.cf ? el("small", null, "Carries forward. " + C.fmt(C.carriedNow(book, c.id)) + " so far.") : null, el("small", { class: "ed" }, "Edit or remove")),
         el("input", { id: "su-b-" + c.id, class: "amt", type: "text", inputmode: "decimal", autocomplete: "off", "data-budget": c.id, "aria-label": "Budget each month for " + c.name, value: C.plain(c.b) }));
       for (const g of book.groups) {
         out.push(el("div", { class: "su-g" }, el("span", { class: "g-name" }, g.name), el("button", { type: "button", class: "linkbtn", "data-act": "group-edit", "data-id": g.id }, "Edit group")));
@@ -3030,6 +3094,17 @@ const Core = (() => {
       return out;
     });
   }
+  async function removeCat(id) {
+    const find = () => Data.book.cats.find((c) => c.id === id);
+    const cat = find();
+    if (!cat) return;
+    const bal = cat.cf ? C.carriedNow(Data.book, id) : 0;
+    const text = ["Receipts already entered under " + cat.name + " stay in their months. You won't be able to choose it for new ones. You can put it back from Set up."];
+    if (bal) text.push("It has " + C.fmt(bal) + " carried forward, which drops out of your totals.");
+    if (!(await ask({ title: "Remove " + cat.name + "?", text, yes: "Remove", danger: true }))) return;
+    const now = find();
+    if (now) { now.gone = true; putDoc("book"); toast(cat.name + " removed."); }
+  }
   function openCatDialog(id, groupId) {
     const book = Data.book;
     const cat = id ? book.cats.find((c) => c.id === id) : null;
@@ -3060,14 +3135,7 @@ const Core = (() => {
       body.push(el("div", { class: "rowb" },
         el("button", { type: "button", class: "btn small", onclick: step(-1) }, "Move up"),
         el("button", { type: "button", class: "btn small", onclick: step(1) }, "Move down"),
-        el("button", { type: "button", class: "btn small danger", onclick: async () => {
-          const bal = cat.cf ? C.carriedNow(Data.book, id) : 0;
-          const text = ["Receipts already entered under " + cat.name + " stay in their months. You won't be able to choose it for new ones."];
-          if (bal) text.push("It has " + C.fmt(bal) + " carried forward, which drops out of your totals.");
-          if (!(await ask({ title: "Remove " + cat.name + "?", text, yes: "Remove", danger: true }))) return;
-          const now = fresh();
-          if (now) { now.gone = true; putDoc("book"); }
-        } }, "Remove")));
+        el("button", { type: "button", class: "btn small danger", onclick: () => removeCat(id) }, "Remove")));
     }
     const save = el("button", { type: "button", class: "btn primary", onclick: () => {
       const nm = name.value.trim();
@@ -3250,6 +3318,14 @@ const Core = (() => {
     },
     "month-retry"() { delete Data.mstate[S.ui.m]; emit(); },
     cat(t) { openCatSheet(t.dataset.id); },
+    "group-tab"(t) {
+      S.ui.grp = t.dataset.g;
+      S.ui.edit = false;
+      render();
+      const now = $("gtabs").querySelector('[aria-pressed="true"]');
+      toTop();
+      if (now) now.focus({ preventScroll: true });
+    },
     slice(t) {
       light(t);
       if (t.classList.contains("slice")) showTip(t); /* a row already says its figures */
@@ -3288,6 +3364,9 @@ const Core = (() => {
     async "rf-del"() { if (await deleteEntry(S.ui.rd, "receipt")) { S.ui.rd = blankReceipt(); fillReceipt(S.ui.rd); toast("Receipt deleted."); nav(S.ui.back); } },
     "nf-cancel"() { S.ui.nd = blankIncome(); fillIncome(S.ui.nd); $("nf-err").hidden = true; },
     async "nf-del"() { if (await deleteEntry(S.ui.nd, "income entry")) { S.ui.nd = blankIncome(); fillIncome(S.ui.nd); toast("Income entry deleted."); } },
+    "cat-budget"(t) { openBudgetDialog(t.dataset.id); },
+    "cat-remove"(t) { removeCat(t.dataset.id); },
+    "cats-edit"() { S.ui.edit = !S.ui.edit; render(); const b = $("left").querySelector('[data-act="cats-edit"]'); if (b) b.focus({ preventScroll: true }); },
     "cat-edit"(t) { openCatDialog(t.dataset.id); },
     "cat-new"(t) { openCatDialog(null, t.dataset.g); },
     "cat-back"(t) { const c = Data.book.cats.find((x) => x.id === t.dataset.id); if (c) { c.gone = false; putDoc("book"); } },
@@ -3336,6 +3415,8 @@ const Core = (() => {
       light(null);
       const t = ev.target.closest && ev.target.closest("[data-act]");
       if (t && ACT[t.dataset.act]) ACT[t.dataset.act](t, ev);
+      /* the house and the logo lead to the whole month, not to the group last looked at */
+      if (ev.target.closest && ev.target.closest(".mark") && S.ui.grp) { S.ui.grp = ""; S.ui.edit = false; toTop(); emit(); }
     });
     window.addEventListener("hashchange", () => {
       const h = (location.hash || "").slice(1);
