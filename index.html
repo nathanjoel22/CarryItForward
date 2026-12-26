@@ -107,6 +107,15 @@ claude-share{--claude-color:var(--ink);--claude-background:transparent;--claude-
 .tabs a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
 .tabs .add svg{width:26px;height:26px;padding:4px;border-radius:50%;background:var(--gold);color:var(--on-gold);stroke-width:2.2}
 main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
+/* On a phone the page itself never scrolls, only what sits between the two bars. A page that scrolls makes the browser
+   resize its window by a different amount on every screen, and the bottom bar jumped up and down with it. */
+@media (max-width:899.98px){
+html{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden}
+.top,.tabs{flex:none;position:relative}
+main,.door{flex:1 1 auto;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+main{position:relative;padding-bottom:28px}
+}
 @media (min-width:900px){.links{display:flex}.tabs{display:none}main{padding:20px 24px 56px}.top{height:56px}.mark{font-size:24px;gap:10px}.house{width:26px;height:26px}.mark .logo{height:42px;margin-top:-8px}}
 </style>
 <header class="top">
@@ -2298,8 +2307,10 @@ const Core = (() => {
     openDialog({ title: "Finish signing in", body: [el("p", null, "Press Continue to confirm your email and open your account."), err], actions: [go, cancelBtn()] });
   }
 
+  /* back to the top of the screen: the space between the bars on a phone, the whole page on a wide screen */
+  function toTop() { window.scrollTo(0, 0); document.getElementById("main").scrollTop = 0; $("door").scrollTop = 0; }
   function nav(view) {
-    if (S.ui.view !== view) window.scrollTo(0, 0);
+    if (S.ui.view !== view) toTop();
     S.ui.view = view;
     try { if (location.hash !== "#" + view) location.hash = "#" + view; } catch (e) {}
     emit();
@@ -2332,7 +2343,7 @@ const Core = (() => {
       document.body.classList.toggle("at-door", door);
       const tint = document.querySelector('meta[name="theme-color"][media*="light"]');
       if (tint) tint.content = door ? "#FFFEF9" : "#E9F0E4";
-      if (door) window.scrollTo(0, 0);
+      if (door) toTop();
       else { S.door = null; $("door-box").replaceChildren(); } /* nothing typed into the sign-in box is kept */
     }
     if (door) { renderDoor(); return; }
@@ -2857,7 +2868,7 @@ const Core = (() => {
       S.ui.nd = { id: rc.id, m0: m, date: rc.d, src: rc.p, amt: C.plain(rc.t), memo: rc.n };
       fillIncome(S.ui.nd);
       nav("income");
-      window.scrollTo(0, 0);
+      toTop();
       return;
     }
     if (S.ui.view !== "receipt") S.ui.back = S.ui.view;
@@ -3328,7 +3339,7 @@ const Core = (() => {
     });
     window.addEventListener("hashchange", () => {
       const h = (location.hash || "").slice(1);
-      if (VIEWS.includes(h) && h !== S.ui.view) { S.ui.view = h; window.scrollTo(0, 0); }
+      if (VIEWS.includes(h) && h !== S.ui.view) { S.ui.view = h; toTop(); }
       hideTip();
       emit();
     });
@@ -3401,7 +3412,12 @@ const Core = (() => {
     window.addEventListener("scroll", () => {
       const t = document.activeElement;
       if (t && t.matches && t.matches(".bar:focus-visible, .slice:focus-visible")) showTip(t); else hideTip();
-    }, { passive: true });
+    }, { passive: true, capture: true });
+    /* a phone's keyboard can push the whole page up and leave it there; put it back once typing is done */
+    document.addEventListener("focusout", () => setTimeout(() => {
+      const t = document.activeElement;
+      if (window.innerWidth < 900 && window.scrollY && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) window.scrollTo(0, 0);
+    }, 120));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) emit(); });
   }
 
