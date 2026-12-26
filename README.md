@@ -10,6 +10,7 @@ The site: https://nathanjoel22.github.io/CarryItForward/
 - `config.js` holds the two settings that switch on accounts: a Supabase project address and its publishable key. With both left empty the app still works, and keeps each budget in the browser it was made in.
 - `supabase-setup.sql` creates the one database table that accounts use, and the rules that keep each person's rows to themselves. Run it once in the Supabase SQL Editor.
 - `apple-touch-icon.png` is the icon a phone shows when the site is added to its home screen.
+- The logo is drawn inside `index.html` as vector outlines, so there is no image file for it. Its lettering comes from the Besley typeface (SIL Open Font License).
 
 ## Accounts
 

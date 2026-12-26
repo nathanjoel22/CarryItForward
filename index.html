@@ -8,18 +8,18 @@
 <meta property="og:title" content="Carry It Forward">
 <meta property="og:description" content="A simple monthly household budget that carries what is left forward.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFEF9">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101713">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2540'/%3E%3Cpath d='M8 12h13m-5-5 5 5-5 5' fill='none' stroke='%23F7FAF3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 23h16' stroke='%238EAEFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1730">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314306A'/%3E%3Cpath d='M4.5 23.2L12.2 13.4L18.5 17.0L23.0 11.2L21.4 9.9L27.5 7.4L26.5 13.9L24.9 12.6L19.1 20.1L12.8 16.5L6.4 24.6Z' fill='%23E2B84A'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Carry It Forward is a simple monthly household budget. You set an amount for each category, enter receipts and income, and see what is left; closing a month carries leftover money forward into each category's running balance. It looks like a ruled ledger page with a receipt-slip entry form. Other names: envelope budget, expense tracker, spending ledger, sinking funds.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{/* A ruled ledger page: green-tinted paper, blue-black ink, light-blue rules that ink in as money is spent, red ink for anything in the red. One column on a phone; ledger left and side notes right on a wide screen. */
---paper:#E9F0E4;--sheet:#F7FAF3;--slip:#FFFEF9;--door:#FFFEF9;--rule:#C7D6C0;--rule-2:#9FB799;--fill:#DFE9D9;--ink:#1B2540;--ink-2:#55617B;--on-ink:#F7FAF3;--pen:#2646A3;--pen-wash:#D3DCF1;--red:#B42318;--red-wash:#F3D6D1;
+:root{/* A ruled ledger page: green-tinted paper, navy ink, light-blue rules that ink in as money is spent, red ink for anything in the red, and gold for totals, markers and where you are. One column on a phone; ledger left and side notes right on a wide screen. */
+--paper:#E9F0E4;--sheet:#F7FAF3;--slip:#FFFEF9;--door:#FFFEF9;--rule:#C7D6C0;--rule-2:#9FB799;--fill:#DFE9D9;--ink:#14306A;--ink-2:#4A5A80;--on-ink:#F7FAF3;--pen:#2646A3;--pen-wash:#D3DCF1;--red:#B42318;--red-wash:#F3D6D1;--gold:#C69A26;--on-gold:#14306A;--btn:#14306A;--on-btn:#F7FAF3;--btn-over:#2646A3;--shade:11,23,48;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s0:#888c96;
 --display:"Besley",Rockwell,"Roboto Slab",Georgia,serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--door:#101713;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#101713;--sheet:#17211B;--slip:#1E2A23;--door:#101713;--rule:#2B3B31;--rule-2:#46604F;--fill:#24332A;--ink:#E8EFE6;--ink-2:#A2B1A5;--on-ink:#101713;--pen:#8EAEFF;--pen-wash:#2B3A5E;--red:#FF8D7E;--red-wash:#532A25;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0B1730;--sheet:#101F3D;--slip:#16284B;--door:#0B1730;--rule:#22365F;--rule-2:#3A5488;--fill:#1A2D52;--ink:#E9EEF8;--ink-2:#A6B4CE;--on-ink:#0B1730;--pen:#8EAEFF;--pen-wash:#27407A;--red:#FF8D7E;--red-wash:#4B2632;--gold:#E2B84A;--on-gold:#0B1730;--btn:#E2B84A;--on-btn:#0B1730;--btn-over:#EDCB6E;--shade:3,9,22;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s0:#6a6e78;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0B1730;--sheet:#101F3D;--slip:#16284B;--door:#0B1730;--rule:#22365F;--rule-2:#3A5488;--fill:#1A2D52;--ink:#E9EEF8;--ink-2:#A6B4CE;--on-ink:#0B1730;--pen:#8EAEFF;--pen-wash:#27407A;--red:#FF8D7E;--red-wash:#4B2632;--gold:#E2B84A;--on-gold:#0B1730;--btn:#E2B84A;--on-btn:#0B1730;--btn-over:#EDCB6E;--shade:3,9,22;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s0:#6a6e78;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
@@ -40,6 +40,7 @@ body.pre .top,body.pre .tabs,body.pre main,body.at-door .top,body.at-door .tabs,
 <script>if(window.claude&&typeof window.claude.use==="function")document.body.className=""</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="40 -2750 18821 3295"><path style="fill:var(--gold)" d="M16032 -797L16963 -1988L17733 -1550L18286 -2258L18085 -2415L18831 -2720L18715 -1922L18514 -2079L17807 -1174L17037 -1612L16261 -618Z"/><path fill="currentColor" d="M98 -750Q98 -579 154 -436Q210 -294 312 -190Q414 -87 554 -30Q695 26 864 26Q1072 26 1220 -51Q1367 -128 1451 -262Q1535 -396 1550 -566Q1552 -581 1546 -586Q1539 -590 1520 -590H1412Q1394 -590 1388 -584Q1381 -577 1378 -558Q1363 -448 1300 -352Q1238 -255 1134 -196Q1031 -137 890 -137Q734 -137 628 -216Q522 -294 468 -432Q415 -571 415 -750Q415 -929 472 -1068Q529 -1208 637 -1288Q745 -1368 898 -1368Q1025 -1368 1120 -1317Q1215 -1266 1273 -1184Q1331 -1101 1350 -1006Q1354 -987 1358 -980Q1362 -972 1386 -972H1492Q1513 -972 1520 -978Q1526 -984 1526 -1003V-1479Q1526 -1499 1522 -1504Q1517 -1510 1497 -1510H1417Q1399 -1510 1395 -1506Q1391 -1503 1385 -1491L1346 -1377Q1333 -1348 1323 -1346Q1313 -1344 1294 -1362Q1221 -1433 1118 -1480Q1015 -1526 882 -1526Q721 -1526 579 -1468Q437 -1410 329 -1306Q221 -1201 160 -1059Q98 -917 98 -750ZM1729 -246Q1729 -118 1818 -49Q1906 20 2051 20Q2151 20 2214 -3Q2277 -26 2314 -57Q2350 -88 2372 -113Q2386 -132 2394 -132Q2402 -131 2411 -110Q2423 -83 2444 -53Q2464 -23 2505 -2Q2546 20 2619 20H2620Q2676 20 2722 1Q2769 -18 2806 -52Q2842 -87 2865 -131Q2872 -147 2859 -155L2799 -191Q2786 -201 2776 -184Q2753 -146 2730 -134Q2707 -123 2686 -123Q2665 -123 2650 -137Q2634 -151 2634 -181V-729Q2634 -824 2600 -899Q2567 -974 2486 -1017Q2405 -1060 2265 -1060Q2180 -1060 2096 -1042Q2013 -1025 1945 -990Q1877 -954 1836 -901Q1795 -848 1795 -777Q1795 -707 1839 -678Q1883 -649 1942 -649Q2002 -649 2042 -684Q2082 -719 2082 -777Q2082 -818 2070 -834Q2058 -850 2046 -859Q2033 -868 2033 -883Q2033 -899 2056 -913Q2080 -927 2118 -936Q2156 -944 2198 -944Q2268 -944 2308 -918Q2349 -891 2366 -844Q2383 -797 2383 -734V-621Q2383 -603 2378 -599Q2374 -595 2357 -595H2267Q2095 -595 1975 -550Q1855 -504 1792 -425Q1729 -346 1729 -246ZM2013 -279Q2013 -344 2042 -393Q2071 -442 2132 -470Q2192 -497 2287 -497H2363Q2383 -497 2383 -477V-382Q2383 -257 2325 -190Q2267 -124 2176 -124Q2110 -124 2062 -160Q2013 -197 2013 -279ZM3095 -861V-175Q3095 -152 3086 -146Q3076 -140 3052 -140H2946Q2928 -140 2922 -135Q2915 -130 2915 -111V-26Q2915 -10 2923 -5Q2931 0 2947 0H3499Q3517 0 3522 -7Q3526 -14 3526 -34V-106Q3526 -126 3522 -133Q3519 -140 3500 -140H3381Q3357 -140 3352 -148Q3346 -156 3346 -179V-554Q3346 -657 3378 -746Q3410 -834 3463 -888Q3516 -941 3578 -941Q3608 -941 3618 -934Q3629 -927 3629 -914Q3629 -902 3616 -890Q3604 -877 3591 -856Q3578 -834 3578 -795Q3578 -740 3622 -706Q3666 -672 3730 -672Q3780 -672 3816 -699Q3852 -726 3871 -768Q3890 -809 3890 -854Q3890 -955 3816 -1010Q3743 -1066 3641 -1066Q3533 -1066 3464 -1019Q3395 -972 3355 -900Q3343 -877 3338 -881Q3334 -885 3334 -913V-1011Q3334 -1030 3326 -1035Q3318 -1040 3300 -1040H2948Q2927 -1040 2921 -1032Q2915 -1025 2915 -1004V-936Q2915 -914 2920 -907Q2924 -900 2946 -900H3059Q3083 -900 3089 -892Q3095 -885 3095 -861ZM4182 -861V-175Q4182 -152 4172 -146Q4163 -140 4139 -140H4033Q4015 -140 4008 -135Q4002 -130 4002 -111V-26Q4002 -10 4010 -5Q4018 0 4034 0H4586Q4604 0 4608 -7Q4613 -14 4613 -34V-106Q4613 -126 4610 -133Q4606 -140 4587 -140H4468Q4444 -140 4438 -148Q4433 -156 4433 -179V-554Q4433 -657 4465 -746Q4497 -834 4550 -888Q4603 -941 4665 -941Q4695 -941 4706 -934Q4716 -927 4716 -914Q4716 -902 4704 -890Q4691 -877 4678 -856Q4665 -834 4665 -795Q4665 -740 4709 -706Q4753 -672 4817 -672Q4867 -672 4903 -699Q4939 -726 4958 -768Q4977 -809 4977 -854Q4977 -955 4904 -1010Q4830 -1066 4728 -1066Q4620 -1066 4551 -1019Q4482 -972 4442 -900Q4430 -877 4426 -881Q4421 -885 4421 -913V-1011Q4421 -1030 4413 -1035Q4405 -1040 4387 -1040H4035Q4014 -1040 4008 -1032Q4002 -1025 4002 -1004V-936Q4002 -914 4006 -907Q4011 -900 4033 -900H4146Q4170 -900 4176 -892Q4182 -885 4182 -861ZM5042 247Q5042 323 5076 386Q5110 448 5172 486Q5234 523 5320 523Q5393 523 5465 493Q5537 463 5602 389Q5668 315 5722 186L6154 -852Q6165 -876 6171 -888Q6177 -900 6211 -900H6284Q6307 -900 6312 -910Q6318 -921 6318 -943V-1013Q6318 -1030 6310 -1035Q6301 -1040 6284 -1040H5902Q5877 -1040 5869 -1032Q5861 -1023 5861 -997V-936Q5861 -916 5866 -908Q5872 -900 5894 -900H5957Q5989 -900 5994 -894Q6000 -888 5992 -866L5791 -366Q5778 -331 5770 -310Q5761 -289 5753 -289Q5745 -289 5737 -312Q5729 -336 5712 -371L5485 -870Q5475 -891 5482 -896Q5489 -900 5520 -900H5605Q5634 -900 5642 -909Q5651 -918 5651 -948V-997Q5651 -1023 5643 -1032Q5635 -1040 5611 -1040H5076Q5062 -1040 5054 -1036Q5046 -1031 5046 -1017V-934Q5046 -913 5054 -906Q5062 -900 5084 -900H5164Q5194 -900 5202 -893Q5210 -886 5222 -862L5609 -30Q5623 0 5624 19Q5626 38 5613 68L5589 123Q5545 228 5498 286Q5452 345 5407 369Q5362 393 5323 393Q5277 393 5250 370Q5224 347 5224 318Q5224 301 5236 292Q5247 283 5265 275Q5283 267 5300 256Q5318 245 5330 224Q5341 203 5341 166Q5341 106 5303 74Q5265 41 5208 41Q5161 41 5123 68Q5085 95 5064 142Q5042 188 5042 247ZM7515 -1307Q7515 -1334 7522 -1341Q7530 -1348 7557 -1348H7716Q7740 -1348 7750 -1356Q7761 -1365 7761 -1394V-1459Q7761 -1486 7754 -1493Q7747 -1500 7720 -1500H7051Q7029 -1500 7022 -1495Q7016 -1490 7016 -1465V-1383Q7016 -1362 7024 -1355Q7033 -1348 7055 -1348H7207Q7233 -1348 7237 -1340Q7241 -1332 7241 -1308V-201Q7241 -168 7224 -160Q7207 -152 7180 -152H7064Q7035 -152 7026 -146Q7016 -139 7016 -118V-39Q7016 -15 7025 -8Q7034 0 7059 0H7718Q7743 0 7752 -8Q7761 -15 7761 -37V-119Q7761 -137 7755 -144Q7749 -152 7732 -152H7558Q7533 -152 7524 -160Q7515 -169 7515 -196ZM8590 -192Q8597 -206 8592 -212Q8587 -219 8572 -226L8526 -249Q8509 -257 8502 -254Q8496 -250 8488 -235Q8461 -183 8430 -157Q8398 -131 8360 -131Q8321 -131 8299 -158Q8277 -185 8277 -242V-867Q8277 -888 8286 -894Q8296 -900 8315 -900H8527Q8544 -900 8552 -904Q8559 -908 8559 -925V-1008Q8559 -1028 8553 -1034Q8547 -1040 8528 -1040H8314Q8294 -1040 8286 -1046Q8277 -1052 8277 -1074V-1314Q8277 -1344 8249 -1344H8180Q8156 -1344 8152 -1338Q8147 -1331 8143 -1313Q8121 -1218 8096 -1163Q8072 -1108 8041 -1082Q8010 -1056 7968 -1048Q7926 -1040 7871 -1040Q7851 -1040 7845 -1036Q7839 -1031 7839 -1010V-931Q7839 -911 7846 -906Q7852 -900 7872 -900H7994Q8013 -900 8019 -892Q8025 -884 8025 -865V-202Q8025 -96 8082 -34Q8140 27 8268 27Q8360 27 8422 -4Q8484 -34 8524 -84Q8565 -134 8590 -192ZM9470 -1342Q9491 -1342 9496 -1336Q9502 -1331 9502 -1311V-193Q9502 -172 9496 -165Q9491 -158 9470 -158H9312Q9296 -158 9289 -155Q9282 -152 9282 -137V-24Q9282 -7 9288 -4Q9293 0 9311 0H9984Q10006 0 10014 -6Q10021 -12 10021 -35V-133Q10021 -151 10015 -154Q10009 -158 9991 -158H9816Q9789 -158 9782 -166Q9775 -174 9775 -200V-642Q9775 -659 9779 -666Q9783 -672 9800 -672H9913Q10021 -672 10078 -617Q10134 -562 10139 -470Q10140 -455 10144 -450Q10148 -446 10164 -446H10237Q10252 -446 10256 -452Q10259 -459 10259 -474V-998Q10259 -1015 10254 -1020Q10248 -1024 10231 -1024H10161Q10140 -1024 10140 -1016Q10139 -1007 10138 -989Q10129 -906 10072 -857Q10016 -808 9912 -808H9805Q9787 -808 9781 -814Q9775 -821 9775 -840V-1306Q9775 -1325 9783 -1334Q9791 -1342 9812 -1342H10181Q10295 -1342 10358 -1312Q10421 -1281 10448 -1210Q10474 -1138 10475 -1015Q10476 -998 10480 -993Q10485 -988 10503 -988H10593Q10609 -988 10616 -992Q10623 -995 10623 -1011V-1468Q10623 -1487 10618 -1494Q10614 -1500 10596 -1500H9302Q9290 -1500 9286 -1496Q9282 -1492 9282 -1479V-1367Q9282 -1351 9286 -1346Q9291 -1342 9306 -1342ZM10927 -540Q10927 -614 10937 -686Q10947 -757 10972 -815Q10997 -873 11042 -908Q11088 -943 11159 -943Q11253 -943 11303 -882Q11353 -820 11372 -719Q11391 -618 11391 -500Q11391 -426 11381 -354Q11371 -283 11346 -225Q11321 -167 11276 -132Q11230 -97 11159 -97Q11065 -97 11015 -158Q10965 -220 10946 -321Q10927 -422 10927 -540ZM10645 -497Q10645 -357 10703 -238Q10761 -119 10875 -46Q10989 26 11159 26Q11329 26 11443 -49Q11557 -124 11615 -252Q11673 -380 11673 -540Q11673 -680 11615 -800Q11557 -920 11443 -993Q11329 -1066 11159 -1066Q10989 -1066 10875 -990Q10761 -914 10703 -786Q10645 -657 10645 -497ZM11975 -861V-175Q11975 -152 11966 -146Q11956 -140 11932 -140H11826Q11808 -140 11802 -135Q11795 -130 11795 -111V-26Q11795 -10 11803 -5Q11811 0 11827 0H12379Q12397 0 12402 -7Q12406 -14 12406 -34V-106Q12406 -126 12402 -133Q12399 -140 12380 -140H12261Q12237 -140 12232 -148Q12226 -156 12226 -179V-554Q12226 -657 12258 -746Q12290 -834 12343 -888Q12396 -941 12458 -941Q12488 -941 12498 -934Q12509 -927 12509 -914Q12509 -902 12496 -890Q12484 -877 12471 -856Q12458 -834 12458 -795Q12458 -740 12502 -706Q12546 -672 12610 -672Q12660 -672 12696 -699Q12732 -726 12751 -768Q12770 -809 12770 -854Q12770 -955 12696 -1010Q12623 -1066 12521 -1066Q12413 -1066 12344 -1019Q12275 -972 12235 -900Q12223 -877 12218 -881Q12214 -885 12214 -913V-1011Q12214 -1030 12206 -1035Q12198 -1040 12180 -1040H11828Q11807 -1040 11801 -1032Q11795 -1025 11795 -1004V-936Q11795 -914 11800 -907Q11804 -900 11826 -900H11939Q11963 -900 11969 -892Q11975 -885 11975 -861ZM13456 -354Q13449 -337 13447 -327Q13445 -317 13436 -317Q13428 -317 13426 -326Q13424 -336 13419 -354L13259 -877Q13255 -891 13258 -896Q13261 -900 13281 -900H13427Q13450 -900 13454 -908Q13459 -917 13459 -940V-1005Q13459 -1027 13453 -1034Q13447 -1040 13427 -1040H12854Q12838 -1040 12834 -1034Q12830 -1027 12830 -1010V-931Q12830 -915 12833 -908Q12836 -900 12851 -900H12968Q12987 -900 12994 -895Q13001 -890 13006 -876L13295 -8Q13301 13 13312 18Q13323 23 13351 23H13441Q13469 23 13476 16Q13484 9 13491 -11L13696 -638Q13703 -658 13708 -670Q13712 -683 13719 -683Q13727 -683 13730 -669Q13734 -655 13742 -635L13956 -8Q13963 11 13971 17Q13979 23 14007 23H14104Q14132 23 14139 16Q14146 8 14152 -12L14408 -871Q14414 -891 14422 -896Q14429 -900 14455 -900H14568Q14588 -900 14594 -906Q14599 -913 14599 -932V-1007Q14599 -1026 14594 -1033Q14590 -1040 14572 -1040H14100Q14084 -1040 14078 -1034Q14073 -1029 14073 -1012V-929Q14073 -911 14080 -906Q14086 -900 14105 -900H14223Q14246 -900 14250 -894Q14255 -888 14250 -869L14105 -369Q14099 -349 14096 -336Q14092 -324 14085 -324Q14077 -324 14074 -337Q14071 -350 14063 -369L13845 -1015Q13839 -1032 13828 -1036Q13818 -1040 13793 -1040H13710Q13690 -1040 13682 -1036Q13673 -1031 13667 -1016ZM14655 -246Q14655 -118 14744 -49Q14832 20 14977 20Q15077 20 15140 -3Q15203 -26 15240 -57Q15276 -88 15298 -113Q15312 -132 15320 -132Q15328 -131 15337 -110Q15349 -83 15370 -53Q15390 -23 15431 -2Q15472 20 15545 20H15546Q15602 20 15648 1Q15695 -18 15732 -52Q15768 -87 15791 -131Q15798 -147 15785 -155L15725 -191Q15712 -201 15702 -184Q15679 -146 15656 -134Q15633 -123 15612 -123Q15591 -123 15576 -137Q15560 -151 15560 -181V-729Q15560 -824 15526 -899Q15493 -974 15412 -1017Q15331 -1060 15191 -1060Q15106 -1060 15022 -1042Q14939 -1025 14871 -990Q14803 -954 14762 -901Q14721 -848 14721 -777Q14721 -707 14765 -678Q14809 -649 14868 -649Q14928 -649 14968 -684Q15008 -719 15008 -777Q15008 -818 14996 -834Q14984 -850 14972 -859Q14959 -868 14959 -883Q14959 -899 14982 -913Q15006 -927 15044 -936Q15082 -944 15124 -944Q15194 -944 15234 -918Q15275 -891 15292 -844Q15309 -797 15309 -734V-621Q15309 -603 15304 -599Q15300 -595 15283 -595H15193Q15021 -595 14901 -550Q14781 -504 14718 -425Q14655 -346 14655 -246ZM14939 -279Q14939 -344 14968 -393Q14997 -442 15058 -470Q15118 -497 15213 -497H15289Q15309 -497 15309 -477V-382Q15309 -257 15251 -190Q15193 -124 15102 -124Q15036 -124 14988 -160Q14939 -197 14939 -279ZM16021 -861V-175Q16021 -152 16012 -146Q16002 -140 15978 -140H15872Q15854 -140 15848 -135Q15841 -130 15841 -111V-26Q15841 -10 15849 -5Q15857 0 15873 0H16425Q16443 0 16448 -7Q16452 -14 16452 -34V-106Q16452 -126 16448 -133Q16445 -140 16426 -140H16307Q16283 -140 16278 -148Q16277 -149 16276 -150H16272V-885Q16268 -880 16265 -880Q16265 -881 16264 -881Q16260 -885 16260 -913V-1011Q16260 -1030 16252 -1035Q16244 -1040 16226 -1040H15874Q15853 -1040 15847 -1032Q15841 -1025 15841 -1004V-936Q15841 -914 15846 -907Q15850 -900 15872 -900H15985Q16009 -900 16015 -892Q16021 -885 16021 -861ZM16920 -519Q16920 -346 16980 -224Q17041 -102 17142 -38Q17242 26 17364 26Q17472 26 17544 -20Q17617 -67 17670 -151Q17682 -169 17688 -167Q17689 -167 17690 -166Q17696 -160 17696 -136V-36Q17696 -14 17702 -7Q17707 0 17729 0H18098Q18118 0 18123 -6Q18128 -11 18128 -31V-112Q18128 -131 18122 -136Q18117 -140 18099 -140H17985Q17961 -140 17954 -146Q17948 -152 17948 -176V-1180H17696V-917Q17696 -877 17693 -872Q17693 -871 17692 -870Q17688 -869 17678 -886Q17631 -970 17554 -1017Q17476 -1064 17370 -1064Q17248 -1064 17146 -1000Q17044 -936 16982 -814Q16920 -692 16920 -519ZM17192 -519Q17192 -627 17223 -718Q17254 -809 17309 -864Q17364 -919 17436 -919Q17515 -919 17574 -864Q17632 -809 17664 -718Q17696 -627 17696 -519Q17696 -411 17664 -320Q17632 -229 17574 -174Q17515 -119 17436 -119Q17364 -119 17309 -174Q17254 -229 17223 -320Q17192 -411 17192 -519Z"/></symbol>
 <symbol id="i-budget" viewBox="0 0 20 20"><rect x="3.5" y="3" width="13" height="14" rx="1"/><path d="M6.5 7h7M6.5 10h7M6.5 13h4"/></symbol>
 <symbol id="i-list" viewBox="0 0 20 20"><path d="M5 2.5h10v15l-2-1.3-1.5 1.3-1.5-1.3-1.5 1.3-1.5-1.3-2 1.3z"/><path d="M7.5 6.5h5M7.5 9.5h5"/></symbol>
 <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
@@ -54,8 +55,9 @@ body.pre .top,body.pre .tabs,body.pre main,body.at-door .top,body.at-door .tabs,
 body.pre .door,body.at-door .door{display:flex}
 body.pre .door-box{display:none}
 .door-in{width:100%;max-width:348px}
-.door h1{margin:0 0 32px;font:600 clamp(26px,8.4vw,30px)/1.1 var(--display);letter-spacing:-.015em;text-align:center}
-.door-box{padding:22px 20px 16px;border:1px solid var(--rule-2);border-radius:3px}
+.door h1{margin:0 0 26px;font:600 clamp(26px,8.4vw,30px)/1.1 var(--display);letter-spacing:-.015em;text-align:center}
+.door h1 .logo{position:relative;left:1.8%;width:min(316px,96%);height:auto;margin:0 auto}
+.door-box{padding:22px 20px 16px;border:1px solid var(--rule-2);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:3px}
 .door h2{margin:0 0 16px;font:600 18px/1.2 var(--display)}
 .door p{margin:0 0 14px;font-size:14.5px}
 .door .f{margin-bottom:16px}
@@ -69,7 +71,7 @@ body.pre .door-box{display:none}
 </style>
 <div class="door" id="door" role="main">
   <div class="door-in">
-    <h1>Carry It Forward</h1>
+    <h1><span class="sr">Carry It Forward</span><svg class="logo" viewBox="0 0 18821 3295" aria-hidden="true"><use href="#logo"/></svg></h1>
     <div class="door-box" id="door-box"></div>
     <div class="door-more" id="door-note" hidden>
       <p>Sign-in isn't loading. Check your connection.</p>
@@ -83,14 +85,17 @@ body.pre .door-box{display:none}
 </div>
 
 <style>
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:36px;padding:0 max(16px,calc((100% - 1072px)/2));background:var(--paper);border-bottom:1px solid var(--rule);font-size:14px}
-.mark{font:600 16px/1 var(--display);letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:48px;padding:0 max(16px,calc((100% - 1072px)/2));background:var(--paper);border-bottom:2px solid var(--gold);font-size:14px}
+.mark{display:inline-flex;align-items:center;gap:8px;font:600 21px/1 var(--display);letter-spacing:-.015em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.house{flex:none;width:23px;height:23px;margin-top:4px}
+.logo{display:block;flex:none;width:auto;height:34px;aspect-ratio:18821/3295;color:var(--ink)}
+.mark .logo{margin-top:-7px}
 .links{display:none;gap:2px;margin-left:10px}
 .links a{display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:3px;color:var(--ink-2);font-weight:500;text-decoration:none}
 .links a:hover{background:var(--fill);color:var(--ink)}
-.links a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--pen)}
+.links a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
 .state{display:inline-flex;align-items:center;gap:6px;height:28px;margin-left:auto;padding:0 4px;color:var(--ink-2);font-size:13px;text-decoration:none;white-space:nowrap}
-.state::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pen)}
+.state::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .state.busy::before,.state.none::before{background:none;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
 .state.bad{color:var(--red)}
 .state.bad::before{background:var(--red)}
@@ -99,13 +104,13 @@ claude-share{--claude-color:var(--ink);--claude-background:transparent;--claude-
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-top:1px solid var(--rule-2)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;color:var(--ink-2);font-size:11.5px;font-weight:500;text-decoration:none}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.tabs a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 2px 0 var(--pen)}
-.tabs .add svg{width:26px;height:26px;padding:4px;border-radius:50%;background:var(--ink);color:var(--on-ink);stroke-width:2.2}
+.tabs a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
+.tabs .add svg{width:26px;height:26px;padding:4px;border-radius:50%;background:var(--gold);color:var(--on-gold);stroke-width:2.2}
 main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
-@media (min-width:900px){.links{display:flex}.tabs{display:none}main{padding:20px 24px 56px}}
+@media (min-width:900px){.links{display:flex}.tabs{display:none}main{padding:20px 24px 56px}.top{height:56px}.mark{font-size:24px;gap:10px}.house{width:26px;height:26px}.mark .logo{height:42px;margin-top:-8px}}
 </style>
 <header class="top">
-  <a class="mark" href="#budget">Carry It Forward</a>
+  <a class="mark" href="#home" data-nav="home" aria-label="Carry It Forward, home"><svg class="house" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 10.4V20.5h13.6V10.4L12 4.6z" fill="currentColor"/><path d="M2.8 11.6 12 3.4l9.2 8.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20.5v-6.2h4v6.2z" style="fill:var(--gold)"/></svg><svg class="logo" viewBox="0 0 18821 3295" aria-hidden="true"><use href="#logo"/></svg><span class="sr">Carry It Forward</span></a>
   <nav class="links" aria-label="Sections">
     <a href="#budget" data-nav="budget">Budget</a>
     <a href="#receipt" data-nav="receipt">Add receipt</a>
@@ -129,8 +134,8 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 .gate p{margin:0 0 14px;color:var(--ink-2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--ink);border-radius:3px;background:transparent;color:var(--ink);font-size:14.5px;font-weight:500;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--fill)}
-.btn.primary{background:var(--ink);color:var(--on-ink)}
-.btn.primary:hover{background:var(--pen);border-color:var(--pen)}
+.btn.primary{border-color:var(--btn);background:var(--btn);color:var(--on-btn)}
+.btn.primary:hover{background:var(--btn-over);border-color:var(--btn-over)}
 .btn.danger{border-color:var(--red);color:var(--red)}
 .btn.small{min-height:32px;padding:0 10px;font-size:13.5px}
 .btn[disabled]{opacity:.45;cursor:default}
@@ -178,7 +183,7 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 .row.over .meter i{background:var(--red)}
 .row .tag{margin-left:6px;color:var(--ink-2);font-size:11.5px;font-weight:400}
 .row .delta{margin-left:6px;font-size:11.5px}
-.row.total{padding-bottom:12px;border-top:1px solid var(--ink);cursor:default}
+.row.total{padding-bottom:12px;border-top:2px solid var(--gold);cursor:default}
 .row.total:hover{background:none}
 .row.total .c-name{font:600 15px/1.35 var(--display)}
 .row.total b{padding-bottom:1px;border-bottom:3px double currentColor;font-weight:600}
@@ -219,8 +224,61 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 .row .delta{display:block;margin:0;color:var(--ink-2)}
 .row.total .num{border-bottom:0}
 }
-@media (min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) 320px;align-items:start}.side{position:sticky;top:52px}}
+@media (min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) 320px;align-items:start}.side{position:sticky;top:72px}}
 </style>
+<style>
+.home{display:grid;gap:18px;max-width:760px}
+.snap{padding:18px 16px 16px;border-top:3px solid var(--gold)}
+.snap h3{margin:0 0 8px;font:600 18px/1.25 var(--display)}
+.snap p{margin:0 0 14px;font-size:14.5px}
+.snap .rowb{margin:0}
+.snap .snap-l{margin:0;color:var(--ink-2);font-size:14px}
+.snap .snap-n{margin:2px 0 14px;font:600 clamp(40px,13vw,56px)/1.05 var(--body);letter-spacing:-.02em;overflow-wrap:anywhere}
+.snap .snap-n.long{font-size:clamp(28px,9.4vw,44px)}
+.snap .snap-n.neg{color:var(--red)}
+.track{height:10px;border-radius:4px;background:var(--pen-wash);overflow:hidden}
+.track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--pen)}
+.track.over{background:var(--red-wash)}
+.track.over i{background:var(--red)}
+.snap .cap{margin:8px 0 14px;color:var(--ink-2);font-size:14px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;margin:0;border-top:1px solid var(--rule)}
+.kpi div{min-width:0;padding:12px 0 0}
+.kpi div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.kpi dt{color:var(--ink-2);font-size:13px}
+.kpi dd{margin:2px 0 0;font:600 clamp(17px,5.2vw,21px)/1.2 var(--body);overflow-wrap:anywhere}
+.snap .more{margin:12px 0 0}
+.snap .more a{padding-left:0}
+.pie{display:grid;gap:16px;justify-items:center}
+.pie-svg{display:block;width:min(210px,62vw);height:auto;overflow:visible}
+.slice{stroke:var(--sheet);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:opacity .12s}
+.slice:focus{outline:none}
+.slice:focus-visible{stroke:var(--ink);stroke-width:3}
+.pie.dim .slice{opacity:.35}
+.pie.dim .slice.on{opacity:1}
+.split{width:100%;border-collapse:collapse;font-size:14px}
+.split caption{text-align:left}
+.split th,.split td{padding:7px 0;border-bottom:1px solid var(--pen-wash);font-weight:400;text-align:left;vertical-align:baseline}
+.split td{padding-left:12px;text-align:right}
+.split td:last-child{width:3.4em}
+.split thead th{padding:0 0 5px;border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:12.5px}
+.split thead th+th{padding-left:12px;text-align:right}
+.split tbody tr{cursor:pointer}
+.split tbody tr.on{background:var(--fill)}
+.split tr.sub th,.split tr.sub td{padding-top:2px;padding-bottom:4px;border-bottom:0;color:var(--ink-2);font-size:13px}
+.split tr.sub th{padding-left:18px}
+.split tr.lead th,.split tr.lead td{border-bottom:0}
+.split tfoot th,.split tfoot td{border-top:2px solid var(--gold);border-bottom:0;font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:2px}
+@container sheet (min-width:540px){.pie{grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:stretch;gap:28px}.pie-svg{width:220px}}
+</style>
+<section class="view" id="v-home" hidden>
+  <div class="mbar" id="mb-home"></div>
+  <div class="home">
+    <section class="sheet snap" aria-labelledby="snap-h"><h2 class="sr" id="snap-h">The month at a glance</h2><div id="snap"></div></section>
+    <section class="sheet box" id="pie-box" aria-labelledby="pie-h"><h2 id="pie-h">Spending by category</h2><div id="pie"></div></section>
+  </div>
+</section>
+
 <section class="view" id="v-budget" hidden>
   <div class="mbar" id="mb-budget"></div>
   <div class="cols">
@@ -237,7 +295,7 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 </section>
 
 <style>
-.slip{position:relative;max-width:430px;margin:6px auto 26px;padding:18px 18px 16px;background:var(--slip);filter:drop-shadow(0 6px 10px rgba(16,23,19,.18))}
+.slip{position:relative;max-width:430px;margin:6px auto 26px;padding:18px 18px 16px;background:var(--slip);filter:drop-shadow(0 6px 10px rgba(var(--shade),.18))}
 .slip::after{content:"";position:absolute;left:0;right:0;top:100%;height:7px;background:conic-gradient(from -45deg at 50% 100%,var(--slip) 90deg,transparent 0) 0 0/14px 7px repeat-x}
 .slip h1{margin:0 0 12px;font:600 20px/1.2 var(--display);text-align:center}
 .f{display:grid;gap:3px;margin:0 0 12px}
@@ -351,7 +409,7 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 .su-c .nm small{color:var(--ink-2);font-size:12px;font-weight:400}
 .su-c input{width:100%;min-height:38px;padding:4px 2px;border:0;border-bottom:1.5px solid var(--ink-2);border-radius:0;background:transparent;font:500 16px var(--mono);text-align:right}
 .su-add{padding:8px 14px 10px}
-.su-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 14px;border-top:1px solid var(--ink)}
+.su-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 14px;border-top:2px solid var(--gold)}
 .su-foot p{margin:0;font-weight:500}
 .gone{padding:0 14px 12px;font-size:14px}
 .gone summary{padding:6px 0;color:var(--ink-2);cursor:pointer}
@@ -359,7 +417,7 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 .pad{padding:0 14px 14px}
 .pad p{max-width:62ch;margin:0 0 12px;font-size:14.5px}
 .rowb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.note{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--pen);background:var(--fill);font-size:14px}
+.note{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--gold);background:var(--fill);font-size:14px}
 .note.bad{border-left-color:var(--red);background:var(--red-wash)}
 .note p{margin:0 0 8px}
 .note .rowb{margin:0}
@@ -398,6 +456,7 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
       <li>Enter receipts as you spend. Each one comes out of its category. One receipt can be split between several categories.</li>
       <li>The Budget page shows what's left in every category. The line under a category inks in as its budget is used, and turns red when you've gone over.</li>
       <li>Enter paychecks and other money coming in under Income, and the Budget page shows what you saved.</li>
+      <li>The first page you see is Home: income against expenses for the month, whether you've saved or are running a deficit, and a pie chart of where the money went. The house at the top takes you back there from anywhere.</li>
     </ol>
     <h2>Carrying forward</h2>
     <p>Some money isn't meant to be spent this month: the insurance bill that comes twice a year, Christmas, the car repair you know is coming. Turn on “Carry what's left forward” for those categories in Set up.</p>
@@ -428,7 +487,7 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 <style>
 .dlg{width:100%;max-width:100%;max-height:88vh;max-height:88dvh;margin:auto 0 0;padding:0;border:0;border-radius:8px 8px 0 0;background:var(--slip);color:var(--ink);overflow:hidden}
 .dlg[open]{display:flex;flex-direction:column}
-.dlg::backdrop{background:rgba(10,16,12,.55)}
+.dlg::backdrop{background:rgba(6,14,33,.55)}
 .dlg header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}
 .dlg h2{margin:0;font:600 19px/1.2 var(--display);overflow-wrap:anywhere}
 .dlg .x{flex:none;width:36px;height:36px;border:0;border-radius:3px;background:none;color:var(--ink-2);font-size:24px;line-height:1;cursor:pointer}
@@ -441,14 +500,14 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 84px}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 0;margin:0 0 14px}
 .kv dt{color:var(--ink-2)}
 .kv dd{margin:0;padding-left:14px;text-align:right}
-.kv .sumline{padding-top:5px;border-top:1px solid var(--ink);color:var(--ink);font-weight:600}
+.kv .sumline{padding-top:5px;border-top:2px solid var(--gold);color:var(--ink);font-weight:600}
 .kv dd.sumline.neg{color:var(--red)}
 .dlg .rc{padding-left:0;padding-right:0}
 .choice{display:grid;gap:2px;width:100%;margin:0 0 8px;padding:12px;border:1px solid var(--rule-2);border-radius:3px;background:none;text-align:left;cursor:pointer}
 .choice:hover{background:var(--fill);border-color:var(--ink)}
 .choice b{font-weight:600}
 .choice span{color:var(--ink-2);font-size:13.5px}
-.toast{position:fixed;left:50%;bottom:70px;z-index:70;width:max-content;max-width:min(92vw,440px);padding:10px 14px;border-radius:3px;background:var(--ink);color:var(--on-ink);font-size:14px;transform:translateX(-50%);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:70px;z-index:70;width:max-content;max-width:min(92vw,440px);padding:10px 14px;border-radius:3px;border-left:3px solid var(--gold);background:var(--ink);color:var(--on-ink);font-size:14px;transform:translateX(-50%);box-shadow:0 6px 20px rgba(var(--shade),.3)}
 @media (min-width:600px){.dlg{width:470px;margin:auto;border-radius:4px}}
 @media (min-width:900px){.toast{bottom:28px}}
 </style>
@@ -668,6 +727,39 @@ const Core = (() => {
     if (other.rows.length) groups.push(other);
     const income = incomeOf(month);
     return { m, closed: !!rec, closedAt: rec ? rec.at : 0, groups: groups.filter((g) => g.rows.length), rows, tot, income, hasIncome: month.r.some((r) => r.k === "i"), saved: income - tot.spent, entries: month.r.length };
+  }
+  /* A month's spending as the parts of one whole, for a pie. Up to `cap` categories keep a part of their own, the biggest ones,
+     in the order they sit in the budget; the rest are gathered into one last part. The order never goes by size. */
+  function spendingParts(view, cap) {
+    const rows = [];
+    for (const g of view.groups) for (const r of g.rows) if (r.spent > 0) rows.push(r);
+    const total = rows.reduce((s, r) => s + r.spent, 0);
+    const n = cap || 6;
+    let own = rows;
+    let rest = [];
+    if (rows.length > n) {
+      const keep = new Set(rows.map((r, i) => ({ r, i })).sort((a, b) => b.r.spent - a.r.spent || a.i - b.i).slice(0, n).map((x) => x.r));
+      own = rows.filter((r) => keep.has(r));
+      rest = rows.filter((r) => !keep.has(r));
+    }
+    const part = (r) => ({ id: r.id, name: r.name, spent: r.spent, share: total ? r.spent / total : 0 });
+    const parts = own.map((r, i) => Object.assign(part(r), { slot: i + 1 }));
+    if (rest.length) {
+      const sum = rest.reduce((s, r) => s + r.spent, 0);
+      parts.push({ id: "", name: rest.length === 1 ? rest[0].name : "Other", spent: sum, share: total ? sum / total : 0, slot: 0, rest: rest.length > 1 ? rest.map(part) : [] });
+    }
+    return { total, parts };
+  }
+  /* Whole percentages for amounts that make up one total, adjusted so that they add up to exactly 100. */
+  function wholePercents(amounts) {
+    const total = amounts.reduce((s, a) => s + a, 0);
+    if (!(total > 0)) return amounts.map(() => 0);
+    const exact = amounts.map((a) => (a / total) * 100);
+    const out = exact.map(Math.floor);
+    let left = 100 - out.reduce((s, a) => s + a, 0);
+    const order = exact.map((x, i) => i).sort((a, b) => (exact[b] - out[b]) - (exact[a] - out[a]) || a - b);
+    for (let k = 0; left > 0; k++, left--) out[order[k % order.length]]++;
+    return out;
   }
   function topSpending(view, n) {
     const rows = view.rows.filter((r) => r.spent > 0).sort((a, b) => b.spent - a.spent);
@@ -903,7 +995,7 @@ const Core = (() => {
   }
 
   return { APP, FORMAT, has, clone, pad, newId, parseMoney, fmt, plain, dateStr, isMonth, isDate, daysIn, monthOf, addMonths, monthName, monthLabel, dayLabel, shortDate,
-    emptyBook, emptyMonth, cleanBook, cleanMonth, closedRec, spentByCat, incomeOf, budgetFor, carriedIn, carriedNow, monthView, topSpending,
+    emptyBook, emptyMonth, cleanBook, cleanMonth, closedRec, spentByCat, incomeOf, budgetFor, carriedIn, carriedNow, monthView, topSpending, spendingParts, wholePercents,
     closePlan, applyClose, applyReopen, upsertReceipt, removeReceipt, moveCat, moveGroup, starter, sample, merge3, makeBackup, readBackup };
 })();
 </script>
@@ -919,7 +1011,7 @@ const Core = (() => {
   const thisMonth = () => today().slice(0, 7);
   const inRuntime = !!(window.claude && typeof window.claude.use === "function");
   if (inRuntime) document.body.classList.remove("pre");
-  const VIEWS = ["budget", "receipt", "income", "receipts", "setup", "help"];
+  const VIEWS = ["home", "budget", "receipt", "income", "receipts", "setup", "help"];
   /* Opened from a link in an email (a password reset or a confirmation)? Take what the link carries out of the address
      straight away, before anything else looks at the address or it lingers in the browser's history. */
   function takeLink() {
@@ -1461,7 +1553,7 @@ const Core = (() => {
     stuck: "",         /* why the account couldn't be opened */
     site: "",          /* what is wrong with this site's account settings, if anything */
     /* ui is what survives a reload of the page: which view, which month, and anything half typed */
-    ui: { view: "budget", m: "", sampleMonth: false, back: "receipts", fcat: "", fq: "", rd: null, nd: null, moveLater: false },
+    ui: { view: "home", m: "", sampleMonth: false, back: "receipts", fcat: "", fq: "", rd: null, nd: null, moveLater: false },
   };
   const Local = makeLocalStore();
 
@@ -1599,8 +1691,8 @@ const Core = (() => {
     }
     S.target = S.cloud;
     beginMine(C.emptyBook(Date.now()), []);
-    if (why === "new") { nav("setup"); toast("Your budget is ready. Add your first group."); }
-    else if (why === "gone") { nav("budget"); toast("This budget was erased on another device."); }
+    if (why === "new") { nav("home"); toast("Your budget is ready."); }
+    else if (why === "gone") { nav("home"); toast("This budget was erased on another device."); }
   }
   /* Start writing a new budget (a fresh one, or one read from a backup) to the target store. */
   function beginMine(book, months, replace) {
@@ -1746,7 +1838,7 @@ const Core = (() => {
     const w = tip.offsetWidth;
     const left = Math.max(8, Math.min(window.innerWidth - w - 8, (x == null ? r.left + r.width / 2 : x) - w / 2));
     let top = r.top - tip.offsetHeight - 6;
-    if (top < 44) top = r.bottom + 6;
+    if (top < document.querySelector(".top").offsetHeight + 8) top = r.bottom + 6;
     tip.style.left = left + "px";
     tip.style.top = top + "px";
   }
@@ -1926,7 +2018,7 @@ const Core = (() => {
     Local.flag("hint", null);
     shut();
     showDoor("in", keep, !!keep);
-    if (S.ui.view !== "budget") nav("budget");
+    if (S.ui.view !== "home") nav("home");
     if (note) toast(note);
     emit();
   }
@@ -2120,6 +2212,7 @@ const Core = (() => {
       if (session && session.user) {
         if (view.live()) view.close();
         const began = await enterAccount(session.user);
+        if (door) nav("home"); /* signing in always starts at the month's snapshot */
         if (mode === "in" && !began && S.mode === "mine") toast("Signed in.");
         return;
       }
@@ -2323,6 +2416,103 @@ const Core = (() => {
   const catName = (id) => { const c = Data.book.cats.find((x) => x.id === id); return c ? c.name : "Uncategorized"; };
 
   /* ----- Budget ----- */
+  /* ----- home: the month at a glance, and where the money went ----- */
+  function svgEl(tag, attrs) {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs || {}) if (attrs[k] != null && attrs[k] !== false) n.setAttribute(k, String(attrs[k]));
+    return n;
+  }
+  /* The pie and, beside it, the table that says the same thing in figures. Colours follow the documented order, slice by slice,
+     in the order the categories sit in the budget; the names and amounts are always in the table, never only in the colours. */
+  function pieNodes(split, m) {
+    const parts = split.parts;
+    const pcts = C.wholePercents(parts.map((p) => p.spent));
+    const pct = (i) => (pcts[i] < 1 ? "<1%" : pcts[i] + "%");
+    const fill = (p) => "var(--s" + p.slot + ")";
+    const svg = svgEl("svg", { class: "pie-svg", viewBox: "0 0 200 200", role: "group", "aria-label": "Pie chart of spending by category, " + C.monthLabel(m) + ". The table with it gives every amount." });
+    let from = -Math.PI / 2;
+    const at = (t) => (100 + 97 * Math.cos(t)).toFixed(2) + " " + (100 + 97 * Math.sin(t)).toFixed(2);
+    parts.forEach((p, i) => {
+      const said = (pcts[i] < 1 ? "under 1%" : pcts[i] + "%") + " of what was spent";
+      const money = C.fmt(p.spent, { symbol: true });
+      const attrs = { class: "slice", "data-part": i, "data-act": "slice", tabindex: "0", role: "img", "aria-label": p.name + ", " + money + ", " + said, "data-tn": p.name, "data-tv": money, "data-ts": said };
+      let node;
+      if (parts.length === 1) node = svgEl("circle", Object.assign({ cx: 100, cy: 100, r: 97 }, attrs));
+      else {
+        const to = i === parts.length - 1 ? Math.PI * 1.5 : from + p.share * Math.PI * 2;
+        node = svgEl("path", Object.assign({ d: "M100 100L" + at(from) + "A97 97 0 " + (to - from > Math.PI ? 1 : 0) + " 1 " + at(to) + "Z" }, attrs));
+        from = to;
+      }
+      node.style.fill = fill(p);
+      svg.append(node);
+    });
+    const swatch = (p) => { const n = el("i", { class: "sw" }); n.style.background = fill(p); return n; };
+    const rows = [];
+    parts.forEach((p, i) => {
+      const subs = p.rest || [];
+      rows.push(el("tr", { class: subs.length ? "lead" : null, "data-part": i, "data-act": "slice" }, el("th", { scope: "row" }, swatch(p), p.name), el("td", { class: "num" }, C.fmt(p.spent)), el("td", { class: "num" }, pct(i))));
+      for (const r of subs) rows.push(el("tr", { class: "sub", "data-part": i, "data-act": "slice" }, el("th", { scope: "row" }, r.name), el("td", { class: "num" }, C.fmt(r.spent)), el("td")));
+    });
+    const table = el("table", { class: "split" },
+      el("caption", { class: "sr" }, "Spending by category, " + C.monthLabel(m)),
+      el("thead", null, el("tr", null, el("th", { scope: "col" }, "Category"), el("th", { scope: "col" }, "Spent"), el("th", { scope: "col" }, "Share"))),
+      el("tbody", null, rows),
+      el("tfoot", null, el("tr", null, el("th", { scope: "row" }, "Total"), el("td", { class: "num" }, C.fmt(split.total)), el("td", { class: "num" }, "100%"))));
+    return el("div", { class: "pie" }, svg, table);
+  }
+  /* Pick out one slice and its row; with nothing given, put them all back. */
+  function light(node) {
+    const box = $("pie");
+    const pie = box.firstElementChild;
+    const on = node && box.contains(node) && node.dataset.part != null ? node.dataset.part : null;
+    if (box._on === on) return;
+    box._on = on;
+    if (!pie || !pie.classList.contains("pie")) return;
+    pie.classList.toggle("dim", on != null);
+    for (const n of pie.querySelectorAll("[data-part]")) n.classList.toggle("on", n.dataset.part === on);
+  }
+  function renderHome() {
+    const m = S.ui.m;
+    monthBar($("mb-home"), m, "h1");
+    const snap = $("snap");
+    const pie = $("pie");
+    if (!needMonth(m)) {
+      const sig = waitSig(m);
+      draw(snap, sig, () => waitNote(m));
+      draw(pie, sig, () => null);
+      $("pie-box").hidden = true;
+      return;
+    }
+    const v = C.monthView(Data.book, Data.months[m], m);
+    const sig = JSON.stringify(v) + thisMonth();
+    const month = C.monthName(m);
+    const blank = !v.entries && !Data.book.cats.some((c) => !c.gone);
+    const link = (href, label, cls) => el("a", { class: cls, href }, label);
+    draw(snap, sig, () => {
+      if (blank) return [el("h3", null, "Your budget is empty"), el("p", null, "Add your groups and categories first. Then enter income and receipts, and this page shows how the month is going."), el("div", { class: "rowb" }, link("#setup", "Set up categories", "btn primary"))];
+      if (!v.entries) return [el("h3", null, "Nothing entered for " + month + " yet"), el("p", null, "Enter income and receipts, and this page shows whether you're saving or running a deficit."), el("div", { class: "rowb" }, link("#receipt", "Add a receipt", "btn primary"), link("#income", "Add income", "btn"))];
+      const spent = v.tot.spent;
+      const short = v.saved < 0;
+      const figure = C.fmt(Math.abs(v.saved), { symbol: true });
+      const out = [
+        el("p", { class: "snap-l" }, (short ? "Deficit" : "Saved") + (m === thisMonth() ? " so far in " : " in ") + month),
+        el("p", { class: "snap-n" + (short ? " neg" : "") + (figure.length > 10 ? " long" : "") }, figure),
+      ];
+      if (v.income > 0) {
+        const share = Math.round((spent / v.income) * 100);
+        const bar = el("i");
+        bar.style.width = Math.max(0, Math.min(100, share)) + "%";
+        out.push(el("div", { class: "track" + (short ? " over" : ""), "aria-hidden": "true" }, bar));
+        out.push(el("p", { class: "cap" }, spent > 0 ? "Expenses are " + share + "% of income." : "Nothing spent yet."));
+      } else out.push(el("p", { class: "cap" }, "No income entered for " + month + " yet. ", link("#income", "Add income", "linkbtn")));
+      out.push(el("dl", { class: "kpi" }, el("div", null, el("dt", null, "Income"), el("dd", null, C.fmt(v.income, { symbol: true }))), el("div", null, el("dt", null, "Expenses"), el("dd", null, C.fmt(spent, { symbol: true })))));
+      out.push(el("p", { class: "more" }, link("#budget", "See the budget by category", "linkbtn")));
+      return out;
+    });
+    $("pie-box").hidden = blank;
+    const split = C.spendingParts(v, 6);
+    if (draw(pie, sig, () => (split.parts.length ? pieNodes(split, m) : el("p", { class: "empty" }, "No expenses entered for " + month + " yet.")))) pie._on = null;
+  }
   function renderBudget() {
     const m = S.ui.m;
     monthBar($("mb-budget"), m, "h1");
@@ -3028,7 +3218,7 @@ const Core = (() => {
     const where = Data.store.kind === "cloud" ? acctName() : "this browser";
     if (!(await ask({ title: "Start over?", text: ["This erases every category, budget and receipt from " + where + ". It can't be undone.", "If there's any chance you'll want them again, make a backup first."], yes: "Erase everything", danger: true }))) return;
     await wipeAll();
-    nav("budget");
+    nav("home");
     toast("Everything was erased.");
   }
 
@@ -3049,6 +3239,10 @@ const Core = (() => {
     },
     "month-retry"() { delete Data.mstate[S.ui.m]; emit(); },
     cat(t) { openCatSheet(t.dataset.id); },
+    slice(t) {
+      light(t);
+      if (t.classList.contains("slice")) showTip(t); /* a row already says its figures */
+    },
     entry(t) { editEntry(t.dataset.m, t.dataset.id); },
     close: askClose,
     async reopen() {
@@ -3123,11 +3317,12 @@ const Core = (() => {
       emit();
     },
   };
-  const RENDER = { budget: renderBudget, receipt: renderReceiptForm, income: renderIncome, receipts: renderReceipts, setup: renderSetup, help() { $("help-acct").hidden = !S.acct; } };
+  const RENDER = { home: renderHome, budget: renderBudget, receipt: renderReceiptForm, income: renderIncome, receipts: renderReceipts, setup: renderSetup, help() { $("help-acct").hidden = !S.acct; } };
 
   function bind() {
     document.addEventListener("click", (ev) => {
       hideTip();
+      light(null);
       const t = ev.target.closest && ev.target.closest("[data-act]");
       if (t && ACT[t.dataset.act]) ACT[t.dataset.act](t, ev);
     });
@@ -3192,9 +3387,21 @@ const Core = (() => {
       const main = $("dlg-foot").querySelector(".btn.primary:not([disabled])");
       if (main) { ev.preventDefault(); main.click(); }
     });
-    document.addEventListener("pointerover", (ev) => { const t = ev.pointerType === "mouse" && ev.target.closest && ev.target.closest(".bar"); if (t) showTip(t, ev.clientX); else if (ev.pointerType === "mouse") hideTip(); });
-    document.addEventListener("focusin", (ev) => { const t = ev.target.closest && ev.target.closest(".bar"); if (t && t.matches(":focus-visible")) showTip(t); else hideTip(); });
-    window.addEventListener("scroll", hideTip, { passive: true });
+    document.addEventListener("pointerover", (ev) => {
+      if (ev.pointerType !== "mouse" || !ev.target.closest) return;
+      const t = ev.target.closest(".bar, .slice");
+      if (t) showTip(t, ev.clientX); else hideTip();
+      light(ev.target.closest("[data-part]"));
+    });
+    document.addEventListener("focusin", (ev) => {
+      const t = ev.target.closest && ev.target.closest(".bar, .slice");
+      if (t && t.matches(":focus-visible")) { showTip(t); light(t); } else { hideTip(); light(null); }
+    });
+    /* scrolling puts a pointed-at tip away; one that belongs to the mark the keyboard is on moves with it */
+    window.addEventListener("scroll", () => {
+      const t = document.activeElement;
+      if (t && t.matches && t.matches(".bar:focus-visible, .slice:focus-visible")) showTip(t); else hideTip();
+    }, { passive: true });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) emit(); });
   }
 
