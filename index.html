@@ -454,6 +454,13 @@ main{position:relative;padding-bottom:28px}
       <h2>Your data</h2>
       <div class="pad" id="su-where"></div>
     </div>
+    <div class="sheet" id="su-invite" hidden>
+      <h2>Invite a friend</h2>
+      <div class="pad">
+        <p>This opens an email that's already written, with a link to create a free account. Add your friend's address and send it.</p>
+        <div class="rowb"><a class="btn primary" id="invite">Invite a friend</a><button type="button" class="btn" data-act="invite-copy">Copy the link</button></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1937,12 +1944,21 @@ const Core = (() => {
     return libWait;
   }
 
+  /* the address an invitation leads to: this site, opened on the form for a new account */
+  const SIGNUP = "signup";
+  const wantsAccount = () => (location.hash || "").slice(1) === SIGNUP;
+  const inviteLink = () => siteHere() + "#" + SIGNUP;
+  /* an email that is ready but for the address. Mail apps open these as plain text, so the link is written out for them to make clickable. */
+  function inviteMail() {
+    const text = "Click here to set up your free Carry It Forward account:\r\n\r\n" + inviteLink() + "\r\n";
+    return "mailto:?subject=" + encodeURIComponent("Set up your free Carry It Forward account") + "&body=" + encodeURIComponent(text);
+  }
   function bootAccount() {
     S.acct = { user: null, down: false, ready: false, note: "", pass: "", conn: null };
     /* someone who signed in on this device and hasn't signed out goes straight to their budget; anyone else gets the sign-in page */
     let kept = false;
     try { kept = !!localStorage.getItem(KEY + "auth"); } catch (e) {}
-    if (kept || (Link && Link.kind === "session")) S.mode = "wait"; else showDoor("in");
+    if (kept || (Link && Link.kind === "session")) S.mode = "wait"; else showDoor(wantsAccount() ? "up" : "in");
     connect();
   }
   /* One look at a time. */
@@ -2021,7 +2037,7 @@ const Core = (() => {
   function signedOut() {
     S.acct.user = null;
     S.cloud = null;
-    if (S.mode === "wait" || S.mode === "stuck") { Local.flag("hint", null); showDoor("in"); }
+    if (S.mode === "wait" || S.mode === "stuck") { Local.flag("hint", null); showDoor(wantsAccount() ? "up" : "in"); }
   }
   /* keep: an email to leave in the sign-in box, for someone who is about to sign in again */
   function leaveAccount(note, keep) {
@@ -3075,6 +3091,8 @@ const Core = (() => {
     draw($("su-gone"), JSON.stringify(gone), () => (gone.length ? el("details", { class: "gone" }, el("summary", null, "Removed categories (" + gone.length + ")"), el("ul", null, gone.map((c) => el("li", null, c.name + " ", el("button", { type: "button", class: "linkbtn", "data-act": "cat-back", "data-id": c.id }, "Put it back"))))) : null));
     const cloud = Data.store.kind === "cloud";
     const acct = S.acct;
+    $("su-invite").hidden = !acct;
+    if (acct) $("invite").href = inviteMail();
     draw($("su-where"), [S.mode, Data.store.kind, Data.saveState, S.offerMove, S.localExtra, S.gate, acct ? (acct.user ? acct.user.email : "out") : ""].join("|"), () => {
       const b = (act, label, cls) => el("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), "data-act": act }, label);
       const who = !acct ? null : acct.user
@@ -3364,6 +3382,10 @@ const Core = (() => {
     async "rf-del"() { if (await deleteEntry(S.ui.rd, "receipt")) { S.ui.rd = blankReceipt(); fillReceipt(S.ui.rd); toast("Receipt deleted."); nav(S.ui.back); } },
     "nf-cancel"() { S.ui.nd = blankIncome(); fillIncome(S.ui.nd); $("nf-err").hidden = true; },
     async "nf-del"() { if (await deleteEntry(S.ui.nd, "income entry")) { S.ui.nd = blankIncome(); fillIncome(S.ui.nd); toast("Income entry deleted."); } },
+    async "invite-copy"() {
+      try { await navigator.clipboard.writeText(inviteLink()); toast("Link copied."); }
+      catch (e) { openDialog({ title: "Invitation link", body: el("p", null, inviteLink()), actions: cancelBtn("Close") }); }
+    },
     "cat-budget"(t) { openBudgetDialog(t.dataset.id); },
     "cat-remove"(t) { removeCat(t.dataset.id); },
     "cats-edit"() { S.ui.edit = !S.ui.edit; render(); const b = $("left").querySelector('[data-act="cats-edit"]'); if (b) b.focus({ preventScroll: true }); },
@@ -3419,6 +3441,7 @@ const Core = (() => {
       if (ev.target.closest && ev.target.closest(".mark") && S.ui.grp) { S.ui.grp = ""; S.ui.edit = false; toTop(); emit(); }
     });
     window.addEventListener("hashchange", () => {
+      if (S.mode === "door" && wantsAccount()) { openAuth("up"); return; }
       const h = (location.hash || "").slice(1);
       if (VIEWS.includes(h) && h !== S.ui.view) { S.ui.view = h; toTop(); }
       hideTip();
