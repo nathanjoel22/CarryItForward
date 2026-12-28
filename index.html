@@ -314,6 +314,29 @@ main{position:relative;padding-bottom:28px}
 
 <style>
 .slip{position:relative;max-width:430px;margin:6px auto 26px;padding:18px 18px 16px;background:var(--slip);filter:drop-shadow(0 6px 10px rgba(var(--shade),.18))}
+.scan-start{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--rule)}
+.scan-start .rowb{margin:0 0 6px}
+.scan-start p{margin:0}
+@media (hover:hover) and (pointer:fine){.scan-start .cam{display:none}}
+#scan>p{margin:0 0 12px;font-size:14px}
+#scan .track{margin:0 0 14px}
+#scan .kv{margin:0 0 14px}
+.photo{margin:0 0 14px}
+.photo summary{color:var(--pen);font-size:14px;font-weight:500;cursor:pointer}
+.photo img{display:block;width:100%;height:auto;margin:8px 0 0}
+.bulk{padding:10px 12px 12px;background:var(--fill)}
+.si{display:grid;grid-template-columns:22px minmax(0,1fr) 92px 30px;gap:0 8px;align-items:center;padding:8px 0 10px;border-bottom:1px solid var(--pen-wash)}
+.si input[type="checkbox"]{width:18px;height:18px;margin:0;accent-color:var(--pen)}
+.si .si-n,.si .si-a,.si select{width:100%;min-height:40px;padding:4px 2px;border:0;border-radius:0;background-color:transparent;font-size:16px}
+.si .si-n,.si .si-a{border-bottom:1px solid var(--rule-2)}
+.si .si-n{font-weight:500}
+.si select{grid-column:2/4;grid-row:2;min-height:38px;color:var(--ink);font-size:15px}
+.si.todo select{color:var(--red)}
+.si .x{grid-column:4;grid-row:1;width:30px;height:40px;border:0;background:none;color:var(--ink-2);font-size:20px;line-height:1;cursor:pointer}
+#scan .rowb{margin:12px 0 14px}
+.rest.bad{color:var(--red)}
+.read ul{margin:6px 0 0;padding:0;list-style:none}
+.read li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:14px}
 .slip::after{content:"";position:absolute;left:0;right:0;top:100%;height:7px;background:conic-gradient(from -45deg at 50% 100%,var(--slip) 90deg,transparent 0) 0 0/14px 7px repeat-x}
 .slip h1{margin:0 0 12px;font:600 20px/1.2 var(--display);text-align:center}
 .f{display:grid;gap:3px;margin:0 0 12px}
@@ -345,8 +368,14 @@ main{position:relative;padding-bottom:28px}
 .fine{color:var(--ink-2);font-size:13px}
 </style>
 <section class="view" id="v-receipt" hidden>
+  <div class="slip" id="scan" hidden></div>
   <form class="slip" id="rf" novalidate>
     <h1 id="rf-title">New receipt</h1>
+    <div class="scan-start" id="scan-start" hidden>
+      <div class="rowb"><button type="button" class="btn small cam" data-act="scan-cam">Take a photo of a receipt</button><button type="button" class="btn small" data-act="scan-pick">Choose a photo</button></div>
+      <p class="fine">Each item is listed for you to put in a category. The photo is read on your device and never saved.</p>
+      <input type="file" id="scan-cam" accept="image/*" capture="environment" hidden><input type="file" id="scan-pick" accept="image/*" hidden>
+    </div>
     <div class="f"><label for="rf-date">Date</label><input id="rf-date" type="date"></div>
     <div class="f"><label for="rf-store">Store or payee</label><input id="rf-store" type="text" maxlength="80" autocomplete="off"></div>
     <div class="f"><label for="rf-amt" id="rf-amtlab">Amount</label><input id="rf-amt" class="amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
@@ -359,6 +388,7 @@ main{position:relative;padding-bottom:28px}
     </div>
     <label class="check" for="rf-refund"><input id="rf-refund" type="checkbox"><span>This is a refund</span></label>
     <div class="f"><label for="rf-memo">Note, if you want one</label><input id="rf-memo" type="text" maxlength="200" autocomplete="off"></div>
+    <div id="rf-items"></div>
     <div class="tear"></div>
     <p class="total-line"><span>Total</span><output id="rf-total" class="num" for="rf-amt">0.00</output></p>
     <p class="err" id="rf-err" role="alert" hidden></p>
@@ -482,6 +512,7 @@ main{position:relative;padding-bottom:28px}
       <li>The Budget page shows what's left in every category. The line under a category inks in as its budget is used, and turns red when you've gone over.</li>
       <li>Enter paychecks and other money coming in under Income, and the Budget page shows what you saved.</li>
       <li>The first page you see is Home: income against expenses for the month, whether you've saved or are running a deficit, how much of the budget is left in each group, and a pie chart of where the money went. The buttons across the top of it show one group at a time, with what's left in each of its categories, and Edit categories there lets you change a budget or remove a category. The house at the top takes you back there from anywhere.</li>
+      <li>On Add, you can take a photo of a receipt instead of typing it in. Its items are listed for you to put in categories, tax is shared between them, and the page remembers where each item went for next time. The photo is read on your own device and isn't kept.</li>
     </ol>
     <h2>Carrying forward</h2>
     <p>Some money isn't meant to be spent this month: the insurance bill that comes twice a year, Christmas, the car repair you know is coming. Turn on “Carry what's left forward” for those categories in Set up.</p>
@@ -637,7 +668,7 @@ const Core = (() => {
   const stamp = (x) => (Number.isFinite(x) && x > 0 ? Math.round(x) : 0);
   const idOk = (x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x);
 
-  function emptyBook(nowMs) { return { v: FORMAT, app: APP, rev: 0, created: nowMs || 0, groups: [], cats: [], closed: {} }; }
+  function emptyBook(nowMs) { return { v: FORMAT, app: APP, rev: 0, created: nowMs || 0, groups: [], cats: [], closed: {}, learn: {} }; }
   function emptyMonth(m) { return { v: FORMAT, m, rev: 0, r: [], o: {} }; }
 
   /* Stored data may be old, hand-edited or from a backup: rebuild it field by field. */
@@ -666,6 +697,8 @@ const Core = (() => {
       for (const k of Object.keys(r.d && typeof r.d === "object" ? r.d : {})) if (idOk(k)) rec.d[k] = cents(r.d[k]);
       b.closed[m] = rec;
     }
+    const learn = src.learn && typeof src.learn === "object" ? src.learn : {};
+    for (const k of Object.keys(learn).slice(-LEARN_MAX)) if (learnOk(k) && idOk(learn[k])) b.learn[k] = learn[k];
     return b;
   }
   function cleanMonth(raw, m) {
@@ -681,6 +714,11 @@ const Core = (() => {
         for (const l of Array.isArray(r.l) ? r.l : []) if (l && idOk(l.c) && Number.isFinite(l.a)) rc.l.push({ c: l.c, a: cents(l.a) });
         if (!rc.l.length) continue;
         rc.t = rc.l.reduce((s, l) => s + l.a, 0);
+      }
+      if (rc.k === "e" && Array.isArray(r.x)) {
+        const x = [];
+        for (const it of r.x.slice(0, ITEMS_MAX)) if (it && typeof it.n === "string") x.push({ n: str(it.n, 40), a: cents(it.a), c: idOk(it.c) ? it.c : "" });
+        if (x.length) rc.x = x;
       }
       seen.add(r.id);
       out.r.push(rc);
@@ -988,11 +1026,178 @@ const Core = (() => {
       out.groups = list(b.groups, mine.groups, theirs.groups, true);
       out.cats = list(b.cats, mine.cats, theirs.cats, true);
       out.closed = map(b.closed, mine.closed, theirs.closed);
+      out.learn = map(b.learn || {}, mine.learn || {}, theirs.learn || {});
     } else {
       out.r = list(b.r, mine.r, theirs.r, false);
       out.o = map(b.o, mine.o, theirs.o);
     }
     return clone(out);
+  }
+
+  /* ---------- receipts read from a photo ----------
+     What comes in is the text a reader made of the picture, line by line, with the slips such readers make: O for 0, a comma for a point,
+     a stray mark at either end. What goes out is a first draft for a person to check, never something to save unseen. */
+  const LEARN_MAX = 400;
+  const ITEMS_MAX = 80;
+  const digits = (s) => s.replace(/[OoQ]/g, "0").replace(/[Il|]/g, "1").replace(/S/g, "5").replace(/B/g, "8");
+  /* an amount at the end of a line, with the tax letters many tills print after it */
+  const PRICE_END = /(?:^|[\s$:*])([-\u2212\u2013~]?\s?\$?\s?[-\u2212]?(?:\d{1,3}(?:,\d{3})+|[\dOoIl|SB]{1,5})\s?[.,\u00b7]\s?[\dOoIl|SB]{2})(\s?[-\u2212\u2013])?(?:\s*(?:[A-Z*#%+]{1,3}|[a-z\d]|[^\w\s])){0,2}\s*$/;
+  function endPrice(line) {
+    const m = line.match(PRICE_END);
+    if (!m) return null;
+    const raw = digits(m[1]).replace(/\s/g, "");
+    const num = raw.replace(/[^\d.,\u00b7]/g, "");
+    const whole = num.slice(0, -3).replace(/\D/g, "");
+    if (whole.length > 6 || !/\d/.test(m[1])) return null;
+    const cents = Number(whole || "0") * 100 + Number(num.slice(-2));
+    const neg = /^[-\u2212\u2013~]|\$[-\u2212]/.test(raw) || !!m[2];
+    return { cents: neg ? -cents : cents, rest: line.slice(0, m.index).trim() };
+  }
+  const LINE_KIND = [
+    ["skip", /YOU SAVED|TOTAL SAV|SAVINGS|TOTAL (?:NUMBER|ITEMS|QTY|DISCOUNT)|ITEMS? SOLD|# ?ITEMS|REG(?:ULAR)? PRICE|^REG\b|POINTS|REWARDS? (?:BAL|EARN)|SUGGESTED|PRE-?TAX|TAXABLE|TAX(?:ED)? (?:AMT|AMOUNT|ID|RATE)|YTD/],
+    ["sub", /SUB\s?-?T[O0]TA?L|^NET SALES?|MERCHANDISE TOTAL|^SUBT/],
+    ["tax", /\bTAX(?:ES)?\d?\b|\b(?:GST|HST|PST|VAT)\b/],
+    ["tip", /^(?:TIP|GRATUITY|SERVICE CHARGE)\b/],
+    ["total", /\bT[O0]TA[L1I]\b|\bBALANCE\b|AMOUNT DUE|AMT DUE|TOTAL DUE|^DUE\b/],
+    ["pay", /\bCHANGE\b|\bCASH\b|\bVISA\b|MASTER\s?CARD|\bAMEX\b|DISCOVER|\bDEBIT\b|\bCREDIT\b|\bTEND(?:ER)?\b|PAYMENT|APPROV|AUTH(?:\b|ORI)|\bREF\b|ACCOUNT|ACCT|\bCARD\b|\bEBT\b|\bPAID\b|PURCHASE|APPLE PAY|CHARGED?\b/],
+  ];
+  const STORES = ["Walmart", "Target", "Costco", "Sam's Club", "Kroger", "Aldi", "Lidl", "Wawa", "Sheetz", "Giant", "Acme", "ShopRite", "Wegmans", "Whole Foods", "Trader Joe's", "Publix", "Safeway", "Food Lion", "Stop & Shop", "Weis", "H-E-B", "Meijer", "CVS", "Walgreens", "Rite Aid", "Home Depot", "Lowe's", "Dollar General", "Dollar Tree", "Family Dollar", "Five Below", "Best Buy", "Staples", "Marshalls", "TJ Maxx", "Ross", "Kohl's", "Old Navy", "Ikea", "Dick's Sporting Goods", "Petco", "PetSmart", "AutoZone", "McDonald's", "Chick-fil-A", "Starbucks", "Dunkin'", "Chipotle", "Panera", "Burger King", "Wendy's", "Subway", "BJ's", "Hobby Lobby", "Michaels", "Sunoco", "Exxon", "Shell"];
+  const letters = (s) => s.toUpperCase().replace(/[^A-Z]/g, "");
+  const title = (s) => (s.replace(/[^a-z]/g, "").length > letters(s).length * 0.6 ? s : s.toLowerCase().replace(/(^|[\s\-&/(])([a-z])/g, (x, a, b) => a + b.toUpperCase()));
+  function itemName(rest) {
+    let s = rest.replace(/[\u2018\u2019`]/g, "'").replace(/[|\\_~=<>{}\[\]\u201c\u201d"]+/g, " ").replace(/\.{2,}/g, " ");
+    s = s.replace(/\$?\b\d+[.,]\d{2}\s*$/, "").replace(/\b[\dOIl]{7,}[A-Z]{0,2}\b/g, " "); /* a unit price, a bar code */
+    s = s.replace(/^[^A-Za-z0-9]+/, "").replace(/^(?:[A-Z] )?\d{4,}\s+/, "").replace(/\s+/g, " ").trim();
+    s = s.replace(/[\s\-*:.,;]+$/, "").replace(/\s(?:[TFNXE]|TF|FT|NF|TX|EA)$/, "").trim();
+    s = s.replace(/^(?:\d{1,2}[%.)]?|[A-Za-z]|[^\w\s])\s+(?=\S*[A-Za-z]{2})/, ""); /* a count, or a speck at the paper's edge */
+    if (/^(?:\d+ ?)?(?:PCS?|EA|QTY|UNITS?)\b[^A-Za-z]*$/i.test(s)) return "";
+    return letters(s).length >= 2 ? title(s).slice(0, 40).trim() : "";
+  }
+  function receiptDate(text, todayIso) {
+    const now = new Date(todayIso + "T12:00:00").getTime();
+    const months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
+    const found = [];
+    const take = (y, m, d) => {
+      y = Number(y); if (y < 100) y += 2000;
+      const iso = y + "-" + pad(Number(m)) + "-" + pad(Number(d));
+      if (!isDate(iso)) return;
+      const age = (now - new Date(iso + "T12:00:00").getTime()) / 864e5;
+      if (age > -1.5 && age < 750) found.push(iso);
+    };
+    for (const x of text.matchAll(/\b(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/g)) take(x[1], x[2], x[3]);
+    for (const x of text.matchAll(/(?:^|[^\d/.-])(\d{1,2})\s?[-/.]\s?(\d{1,2})\s?[-/.]\s?(20\d\d|\d\d)(?!\d)/gm)) take(x[3], x[1], x[2]);
+    for (const x of text.toUpperCase().matchAll(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?\s?(\d{1,2})(?:ST|ND|RD|TH)?,?\s?'?(20\d\d|\d\d)\b/g)) take(x[3], months.indexOf(x[1]) + 1, x[2]);
+    return found[0] || "";
+  }
+  function receiptStore(lines) {
+    const head = lines.slice(0, 12).map(letters);
+    const known = STORES.slice().sort((a, b) => b.length - a.length).find((s) => { const k = letters(s); return head.some((h) => (k.length > 4 ? h.includes(k) : h === k || h.startsWith(k) && h.length < k.length + 9)); });
+    if (known) return known;
+    for (const l of lines.slice(0, 6)) {
+      const s = l.replace(/[^A-Za-z0-9&'\- ]+/g, " ").replace(/\s+/g, " ").trim().replace(/^[A-Za-z0-9]\s+(?=\S{3})/, "");
+      const n = letters(s).length;
+      if (n < 3 || n < s.replace(/ /g, "").length * 0.7 || endPrice(l) || /WELCOME|RECEIPT|THANK|STREET|\bAVE\b|\bROAD\b|\bRD\b|\bBLVD\b|WWW|\.COM|STORE ?#|CUSTOMER|SURVEY|MANAGER|OPEN|TEL\b|PHONE/i.test(s)) continue;
+      if (s.split(" ").filter((w) => w.length > 2).length === 0) continue;
+      return title(s).slice(0, 60);
+    }
+    return "";
+  }
+  function parseReceipt(text, todayIso) {
+    const lines = String(text || "").split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const out = { store: receiptStore(lines), date: receiptDate(lines.join("\n"), todayIso), items: [], tax: 0, tip: 0, total: null, sub: null };
+    let held = ""; /* a name whose price is on the next line */
+    let done = false;
+    for (const line of lines) {
+      const up = line.toUpperCase();
+      const p = endPrice(line);
+      const kind = (LINE_KIND.find(([, re]) => re.test(p ? p.rest.toUpperCase() : up)) || [""])[0];
+      const each = up.match(/(\d+(?:[.,]\d+)?)\s*(?:LBS?|OZ|KG|EA)?\s*[@X]\s*(?:1\s*(?:LB|EA)\s*\/?\s*)?\$?(\d*[.,]\d{2})(?!\d)/);
+      if (p && kind === "sub") { out.sub = p.cents; done = true; held = ""; continue; }
+      if (p && kind === "tax") { if (p.cents >= 0) out.tax += p.cents; done = true; held = ""; continue; }
+      if (p && kind === "tip") { if (out.total == null) out.tip += Math.max(0, p.cents); continue; }
+      if (p && kind === "total") { if (p.cents > 0 && (out.total == null || p.cents > out.total)) out.total = p.cents; done = true; held = ""; continue; }
+      if (kind === "skip" || kind === "pay" || kind) { held = ""; continue; }
+      if (done) continue;
+      const count = each ? Number(each[1].replace(",", ".")) : 0;
+      const unit = each ? Math.round(Number(each[2].replace(",", ".")) * 100) : 0;
+      const ext = Math.round(count * unit);
+      if (each) {
+        /* "2 @ 1.99" on a line of its own explains the item above it, or gives the price of the name above it */
+        const at = each.index;
+        const own = itemName(line.slice(0, at));
+        const beyond = p && line.slice(at + each[0].length).match(/\d[.,]\s?\d{2}/) ? p.cents : 0;
+        const amount = beyond || ext;
+        const last = out.items[out.items.length - 1];
+        if (own) out.items.push({ n: own, a: amount });
+        else if (held) out.items.push({ n: held, a: amount });
+        else if (!(last && (last.a === amount || last.a === ext || !beyond)) && amount) out.items.push({ n: "Item", a: amount });
+        held = "";
+        continue;
+      }
+      if (!p) { const n = itemName(line); held = n && !/\d{3}[-. ]\d{4}|\b[A-Z]{2} \d{5}\b/.test(up) ? n : ""; continue; }
+      if (!p.cents) { held = ""; continue; }
+      const name = itemName(p.rest) || held;
+      held = "";
+      if (!name && p.cents > 0 && !p.rest) continue; /* a lone figure says nothing about what was bought */
+      const off = p.cents < 0 || /\b(?:COUPON|DISCOUNT|MFR CPN|CPN)\b/.test(up);
+      if (out.items.length < ITEMS_MAX) out.items.push({ n: name || (off ? "Discount" : "Item"), a: off ? -Math.abs(p.cents) : p.cents });
+    }
+    const sum = out.items.reduce((n, i) => n + i.a, 0);
+    let guessed = false;
+    if (out.total != null) {
+      if (out.items.length && sum === out.total) out.tax = out.tip = 0; /* prices that already include it */
+      else if (out.tax > out.total * 0.3) out.tax = 0;
+      if (!out.tax && !out.tip && out.sub && out.total > out.sub && out.total - out.sub < out.total * 0.3 && sum !== out.total) { out.tax = out.total - out.sub; guessed = true; }
+    }
+    out.adds = !guessed && out.total != null && sum + out.tax + out.tip === out.total;
+    return out;
+  }
+  /* the part of an item's name that stays the same from one receipt to the next */
+  const learnKey = (name) => String(name || "").toUpperCase().replace(/[^A-Z ]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 32).trim();
+  const learnOk = (k) => typeof k === "string" && /^[A-Z][A-Z ]{1,31}$/.test(k);
+  function near(a, b) { /* one letter wrong, missing or extra */
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  }
+  function learned(book, name) {
+    const k = learnKey(name);
+    if (!learnOk(k)) return "";
+    const live = (id) => (book.cats.some((c) => c.id === id && !c.gone) ? id : "");
+    if (has(book.learn, k)) return live(book.learn[k]);
+    if (k.length < 6) return "";
+    const hits = new Set(Object.keys(book.learn).filter((x) => near(x, k)).map((x) => live(book.learn[x])).filter(Boolean));
+    return hits.size === 1 ? [...hits][0] : "";
+  }
+  /* remember where items went; the newest choices are kept when the list is full */
+  function learnItems(book, items) {
+    let changed = false;
+    for (const it of items) {
+      const k = learnKey(it.n);
+      if (!it.c || it.a <= 0 || !learnOk(k) || k === "ITEM" || book.learn[k] === it.c) continue;
+      delete book.learn[k];
+      book.learn[k] = it.c;
+      changed = true;
+    }
+    const keys = Object.keys(book.learn);
+    for (const k of keys.slice(0, Math.max(0, keys.length - LEARN_MAX))) delete book.learn[k];
+    return changed;
+  }
+  /* What each category owes: its own items, and a fair share of the tax and of any discount that wasn't put in a category. */
+  function shareReceipt(items, extra) {
+    const own = new Map();
+    let shared = extra;
+    for (const it of items) { if (it.c) own.set(it.c, (own.get(it.c) || 0) + it.a); else shared += it.a; }
+    const parts = [...own].map(([c, a]) => ({ c, a }));
+    const base = parts.reduce((s, p) => s + Math.max(0, p.a), 0);
+    if (!base || !shared) return parts;
+    const exact = parts.map((p) => (Math.max(0, p.a) / base) * shared);
+    const give = exact.map(Math.floor);
+    let left = shared - give.reduce((s, x) => s + x, 0);
+    const order = exact.map((x, i) => i).sort((i, j) => (exact[j] - give[j]) - (exact[i] - give[i]) || i - j);
+    for (let k = 0; left > 0; k++, left--) give[order[k % order.length]]++;
+    return parts.map((p, i) => ({ c: p.c, a: p.a + give[i] }));
   }
 
   /* ---------- backups ---------- */
@@ -1021,7 +1226,7 @@ const Core = (() => {
 
   return { APP, FORMAT, has, clone, pad, newId, parseMoney, fmt, plain, dateStr, isMonth, isDate, daysIn, monthOf, addMonths, monthName, monthLabel, dayLabel, shortDate,
     emptyBook, emptyMonth, cleanBook, cleanMonth, closedRec, spentByCat, incomeOf, budgetFor, carriedIn, carriedNow, monthView, topSpending, spendingParts, wholePercents,
-    closePlan, applyClose, applyReopen, upsertReceipt, removeReceipt, moveCat, moveGroup, starter, sample, merge3, makeBackup, readBackup };
+    closePlan, applyClose, applyReopen, upsertReceipt, removeReceipt, moveCat, moveGroup, starter, sample, merge3, makeBackup, readBackup, parseReceipt, learnKey, learned, learnItems, shareReceipt };
 })();
 </script>
 
@@ -1573,6 +1778,7 @@ const Core = (() => {
     offerMove: false,  /* the budget is in this browser and the account is empty */
     localExtra: false, /* the account holds the budget and this browser has another one */
     lost: false,
+    scan: null,        /* a receipt photo being read or sorted */
     acct: null,        /* on a site with accounts: who is signed in, and whether sign-in could load */
     door: null,        /* what the sign-in page is showing */
     stuck: "",         /* why the account couldn't be opened */
@@ -2143,6 +2349,7 @@ const Core = (() => {
     S.door = { mode: mode || "in", keep: keep || "", focus: !!focus, here: !!Local.read("book"), drawn: false };
     /* whoever was here before leaves nothing behind in the page: every screen is drawn again, empty, behind the sign-in page */
     S.ui.fq = "";
+    if (S.scan) endScan();
     S.ui.grp = "";
     S.ui.edit = false;
     if (!C.isMonth(S.ui.m)) S.ui.m = thisMonth();
@@ -2828,6 +3035,9 @@ const Core = (() => {
   function renderReceiptForm() {
     const f = $("rf");
     const cs = catsSig();
+    $("rf").hidden = !!S.scan;
+    $("scan-start").hidden = inRuntime || !!S.ui.rd.id;
+    if (S.scan && S.scan.items && $("scan")._sig !== cs) drawScan();
     if (f._sig !== cs) fillReceipt(S.ui.rd);
   }
   function fillReceipt(d) {
@@ -2840,7 +3050,263 @@ const Core = (() => {
     $("rf-refund").checked = !!d.refund;
     $("rf-memo").value = d.memo;
     drawLines(d.lines);
+    const box = $("rf-items");
+    box.replaceChildren();
+    if (d.items && d.items.length) box.append(el("details", { class: "photo read" }, el("summary", null, "Items read from the photo (" + d.items.length + ")"), el("ul", null, d.items.map((it) => el("li", null, el("span", null, it.n), el("span", { class: "num" }, C.fmt(it.a)))))));
     syncReceipt();
+  }
+  /* ----- a receipt from a photo: read here on the device, sorted by the person, then saved like any other ----- */
+  /* the reader and its files sit beside this page in scan/, so neither the photo nor anything on it is sent anywhere */
+  const SCAN_AT = new URL("scan/", location.href.split("#")[0].split("?")[0]).href;
+  let scanJob = 0;
+  let scanWorker = null;
+  function loadReader() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const s = el("script", { src: SCAN_AT + "tesseract.min.js" });
+      s.onload = () => (window.Tesseract ? ok() : no(new Error("reader")));
+      s.onerror = () => { s.remove(); no(new Error("reader")); };
+      document.head.append(s);
+    });
+  }
+  async function openPhoto(file) {
+    if (window.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {} }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+  }
+  /* A size the reader likes, in grey, with shadows evened out: every point is judged against the paper around it. */
+  function readyPhoto(img, turn, plain) {
+    const iw = img.width || img.naturalWidth;
+    const ih = img.height || img.naturalHeight;
+    const k = Math.min(Math.sqrt(5e6 / (iw * ih)), 3200 / Math.max(iw, ih), Math.max(1, 1100 / Math.min(iw, ih)));
+    const w = Math.max(1, Math.round(iw * k));
+    const h = Math.max(1, Math.round(ih * k));
+    const side = turn % 2 === 1;
+    const c = document.createElement("canvas");
+    c.width = side ? h : w;
+    c.height = side ? w : h;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.fillStyle = "#fff";
+    x.fillRect(0, 0, c.width, c.height);
+    x.translate(c.width / 2, c.height / 2);
+    x.rotate((turn * Math.PI) / 2);
+    x.drawImage(img, -w / 2, -h / 2, w, h);
+    const W = c.width;
+    const H = c.height;
+    const data = x.getImageData(0, 0, W, H);
+    const px = data.data;
+    const g = new Uint8Array(W * H);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (px[j] * 77 + px[j + 1] * 150 + px[j + 2] * 29) >> 8;
+    if (plain) { for (let i = 0, j = 0; i < g.length; i++, j += 4) px[j] = px[j + 1] = px[j + 2] = g[i]; x.setTransform(1, 0, 0, 1, 0, 0); x.putImageData(data, 0, 0); return c; }
+    const sum = new Float64Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) { let row = 0; for (let i = 0; i < W; i++) { row += g[y * W + i]; sum[(y + 1) * (W + 1) + i + 1] = sum[y * (W + 1) + i + 1] + row; } }
+    const r = Math.max(12, Math.round(Math.min(W, H) / 28));
+    for (let y = 0; y < H; y++) {
+      const y0 = Math.max(0, y - r);
+      const y1 = Math.min(H, y + r + 1);
+      for (let i = 0; i < W; i++) {
+        const x0 = Math.max(0, i - r);
+        const x1 = Math.min(W, i + r + 1);
+        const mean = (sum[y1 * (W + 1) + x1] - sum[y0 * (W + 1) + x1] - sum[y1 * (W + 1) + x0] + sum[y0 * (W + 1) + x0]) / ((y1 - y0) * (x1 - x0));
+        const v = Math.max(0, Math.min(255, ((g[y * W + i] / (mean || 1) - 0.5) / 0.45) * 255));
+        const j = (y * W + i) * 4;
+        px[j] = px[j + 1] = px[j + 2] = v;
+        px[j + 3] = 255;
+      }
+    }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.putImageData(data, 0, 0);
+    return c;
+  }
+  const scanGood = (r) => r.items.length + (r.total != null ? 2 : 0) + (r.date ? 1 : 0) + (r.adds ? 100 : 0);
+  async function scanFile(file) {
+    if (!file) return;
+    const job = ++scanJob;
+    const live = () => job === scanJob;
+    stopReader();
+    dropPhoto();
+    S.scan = { busy: true, share: 0, photo: URL.createObjectURL(file) };
+    drawScan();
+    toTop();
+    let worker = null;
+    try {
+      const [img] = await Promise.all([openPhoto(file), loadReader()]);
+      if (!live()) return;
+      let turnNo = 0;
+      worker = await window.Tesseract.createWorker("eng", 1, {
+        workerPath: SCAN_AT + "worker.min.js", corePath: SCAN_AT.replace(/\/$/, ""), langPath: SCAN_AT.replace(/\/$/, ""), workerBlobURL: false,
+        logger: (m) => { if (live() && S.scan && S.scan.busy && m.status === "recognizing text") { S.scan.share = turnNo ? 0.95 : m.progress * 0.95; tickScan(); } },
+        errorHandler: () => {},
+      });
+      if (!live()) { worker.terminate(); return; }
+      scanWorker = worker;
+      await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1", user_defined_dpi: "300" });
+      let best = null;
+      /* the right way up first; a photo taken sideways or upside down shows itself by making no sense */
+      for (const turn of [0, 1, 3, 2]) {
+        const page = await worker.recognize(readyPhoto(img, turn), { rotateAuto: true });
+        if (!live()) return;
+        const r = C.parseReceipt(page.data.text, today());
+        if (!best || scanGood(r) > scanGood(best)) best = r;
+        turnNo++;
+        if (scanGood(best) < 3) continue;
+        if (!best.adds) { /* something was missed: look once more at the photo as it is */
+          const again = await worker.recognize(readyPhoto(img, turn, true), { rotateAuto: true });
+          if (!live()) return;
+          const r2 = C.parseReceipt(again.data.text, today());
+          if (scanGood(r2) > scanGood(best)) best = r2;
+        }
+        break;
+      }
+      startSorting(best);
+    } catch (e) {
+      if (live()) { S.scan = { fail: window.Tesseract ? "photo" : "reader", photo: S.scan && S.scan.photo }; drawScan(); }
+    } finally {
+      if (worker) { if (scanWorker === worker) scanWorker = null; worker.terminate(); }
+    }
+  }
+  function pickPhoto(id) {
+    if (!Data.book || !Data.book.cats.some((c) => !c.gone)) { openDialog({ title: "Add a category first", body: el("p", null, "Your receipt's items need somewhere to go. Add your groups and categories in Set up, then come back."), actions: [el("button", { type: "button", class: "btn primary", onclick: () => { shut(); nav("setup"); } }, "Go to Set up"), cancelBtn()] }); return; }
+    $(id).value = "";
+    $(id).click();
+  }
+  function stopReader() { if (scanWorker) { const w = scanWorker; scanWorker = null; w.terminate(); } }
+  function dropPhoto() { if (S.scan && S.scan.photo) URL.revokeObjectURL(S.scan.photo); }
+  function endScan() { scanJob++; stopReader(); dropPhoto(); S.scan = null; drawScan(); }
+  function startSorting(r) {
+    const items = r.items.map((it) => ({ n: it.n, a: C.plain(it.a), c: it.a > 0 ? C.learned(Data.book, it.n) : "", on: false }));
+    S.scan = { photo: S.scan && S.scan.photo, found: r.items.length, known: items.filter((i) => i.c).length, store: r.store, date: r.date || today(), dated: !!r.date, items, extra: C.plain(r.tax + r.tip), total: r.total == null ? "" : C.plain(r.total) };
+    drawScan();
+    toTop();
+  }
+  /* What the sorting page adds up to right now. */
+  function scanSums() {
+    const s = S.scan;
+    let bad = -1;
+    const items = s.items.map((it, i) => { const a = C.parseMoney(it.a); if (!a.ok && bad < 0) bad = i; return { n: it.n.trim(), a: a.ok ? a.cents : 0, c: it.c }; });
+    const ex = s.extra.trim() ? C.parseMoney(s.extra) : { ok: true, cents: 0 };
+    const tot = s.total.trim() ? C.parseMoney(s.total) : { ok: false };
+    const sum = items.reduce((n, i) => n + i.a, 0) + (ex.ok ? ex.cents : 0);
+    return { items, bad, ex, tot, sum, diff: tot.ok ? tot.cents - sum : 0, loose: items.filter((i) => !i.c && i.a > 0).length, parts: C.shareReceipt(items, ex.ok ? ex.cents : 0) };
+  }
+  function tickScan() { const b = $("scan").querySelector(".track i"); if (b) b.style.width = Math.round(S.scan.share * 100) + "%"; }
+  function drawScan() {
+    const s = S.scan;
+    const box = $("scan");
+    $("rf").hidden = !!s;
+    box.hidden = !s;
+    $("scan-start").hidden = inRuntime || !!S.ui.rd.id;
+    if (!s) { box.replaceChildren(); return; }
+    const btn = (label, act, cls) => el("button", { type: "button", class: "btn" + (cls ? " " + cls : ""), "data-act": act }, label);
+    const photo = s.photo ? el("details", { class: "photo" }, el("summary", null, "Show the photo"), el("img", { src: s.photo, alt: "Your photo of the receipt" })) : null;
+    const out = [];
+    if (s.busy) {
+      out.push(el("h1", null, "Reading your receipt"), el("div", { class: "track", "aria-hidden": "true" }, el("i")), el("p", { role: "status" }, "This happens on your device, and can take up to a minute. The first time takes longer."), el("div", { class: "acts" }, btn("Cancel", "scan-stop")));
+      box.replaceChildren(...out);
+      tickScan();
+      return;
+    }
+    if (s.fail) {
+      out.push(el("h1", null, "That didn't work"), el("p", null, s.fail === "reader" ? "The part that reads photos couldn't load. Check your connection and try again." : "This photo couldn't be opened or read. Try another one."), el("div", { class: "acts" }, btn("Back", "scan-stop")));
+      box.replaceChildren(...out);
+      return;
+    }
+    const field = (id, label, input) => el("div", { class: "f" }, el("label", { for: id }, label), input);
+    out.push(el("h1", null, "Sort your receipt"));
+    out.push(el("p", { class: "fine" }, s.found ? "Check these against the receipt. Photos are often misread, so fix anything that's off." + (s.known ? " " + s.known + (s.known === 1 ? " item is" : " items are") + " already sorted the way you did it before." : "") : "No items could be read. Try again with the receipt flat, in good light, and filling the picture. Or add the items here."));
+    if (photo) out.push(photo);
+    out.push(field("sc-store", "Store or payee", el("input", { id: "sc-store", type: "text", maxlength: "80", autocomplete: "off", value: s.store, "data-sc": "store" })));
+    out.push(field("sc-date", s.dated ? "Date" : "Date (not found, so this is today)", el("input", { id: "sc-date", type: "date", value: s.date, "data-sc": "date" })));
+    const bulk = el("select", { id: "sc-bulk", "data-sc": "bulk" });
+    out.push(el("div", { class: "bulk f" }, el("label", { for: "sc-bulk", id: "sc-bulklab" }), bulk));
+    const list = el("div", { id: "sc-list" });
+    s.items.forEach((it, i) => {
+      const sel = el("select", { "aria-label": "Category for " + (it.n || "item " + (i + 1)), "data-sc": "c", "data-i": i });
+      const a = C.parseMoney(it.a);
+      fillCats(sel, it.c, a.ok && a.cents < 0 ? "Shared by all categories" : "Choose a category");
+      list.append(el("div", { class: "si" + (it.c || (a.ok && a.cents < 0) ? "" : " todo") },
+        el("input", { type: "checkbox", checked: it.on, "aria-label": "Select " + (it.n || "item " + (i + 1)), "data-sc": "on", "data-i": i }),
+        el("input", { type: "text", class: "si-n", maxlength: "40", autocomplete: "off", "aria-label": "Item " + (i + 1), value: it.n, "data-sc": "n", "data-i": i }),
+        el("input", { type: "text", class: "si-a amt", inputmode: "decimal", autocomplete: "off", placeholder: "0.00", "aria-label": "Price of item " + (i + 1), value: it.a, "data-sc": "a", "data-i": i }),
+        sel,
+        el("button", { type: "button", class: "x", "data-act": "scan-del", "data-i": i, "aria-label": "Remove " + (it.n || "item " + (i + 1)) }, "\u00d7")));
+    });
+    out.push(list, el("div", { class: "rowb" }, btn("Add an item", "scan-add", "small")));
+    out.push(field("sc-extra", "Tax, tip and fees (shared by all categories)", el("input", { id: "sc-extra", class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", value: s.extra, "data-sc": "extra" })));
+    out.push(field("sc-total", "Receipt total", el("input", { id: "sc-total", class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", value: s.total, "data-sc": "total" })));
+    out.push(el("p", { class: "rest", id: "sc-rest", role: "status" }), el("div", { class: "tear" }), el("dl", { class: "kv", id: "sc-sum" }), el("p", { class: "err", id: "sc-err", role: "alert", hidden: true }));
+    out.push(el("div", { class: "acts" }, btn("Save receipt", "scan-save", "primary"), btn("Cancel", "scan-stop")));
+    box.replaceChildren(...out);
+    box._sig = catsSig();
+    syncScan();
+  }
+  /* Keep the running figures in step without disturbing the box being typed in. */
+  function syncScan() {
+    const s = S.scan;
+    if (!s || !s.items) return;
+    const t = scanSums();
+    const n = s.items.filter((i) => i.on).length;
+    $("sc-bulklab").textContent = n ? "Put the " + (n === 1 ? "ticked item" : n + " ticked items") + " in" : t.loose ? "Put everything that isn't sorted yet in" : "Everything is sorted. Tick items to move them to";
+    fillCats($("sc-bulk"), "", "Choose a category");
+    $("sc-list").querySelectorAll(".si").forEach((row, i) => row.classList.toggle("todo", !s.items[i].c && t.items[i].a >= 0));
+    let text;
+    let more = null;
+    if (t.bad >= 0) text = "The price of item " + (t.bad + 1) + " isn't an amount yet.";
+    else if (!t.ex.ok) text = "The tax isn't an amount yet.";
+    else if (!t.tot.ok) { text = "The items and tax come to " + C.fmt(t.sum) + "."; more = ["scan-total", "Use that as the total"]; }
+    else if (!t.diff) text = "The items and tax add up to the total.";
+    else { text = "The items and tax come to " + C.fmt(t.sum) + ", which is " + C.fmt(Math.abs(t.diff)) + (t.diff > 0 ? " less" : " more") + " than the total. Something may be " + (t.diff > 0 ? "missing or misread." : "misread or listed twice."); more = ["scan-total", "Use " + C.fmt(t.sum) + " as the total"]; }
+    const rest = $("sc-rest");
+    rest.classList.toggle("bad", !!t.diff);
+    rest.replaceChildren();
+    add(rest, [el("span", null, text), more && t.sum > 0 ? el("button", { type: "button", class: "linkbtn", "data-act": more[0] }, more[1]) : null]);
+    const kv = $("sc-sum");
+    kv.replaceChildren();
+    for (const p of t.parts) add(kv, [el("dt", null, catName(p.c)), el("dd", { class: "num" }, C.fmt(p.a))]);
+    if (t.loose) add(kv, [el("dt", null, "Not sorted yet"), el("dd", { class: "num" }, t.loose + (t.loose === 1 ? " item" : " items"))]);
+  }
+  function scanInput(ev) {
+    const t = ev.target;
+    const k = t.dataset && t.dataset.sc;
+    const s = S.scan;
+    if (!k || !s || !s.items) return;
+    $("sc-err").hidden = true;
+    if (k === "bulk") {
+      if (!t.value || ev.type !== "change") return;
+      const some = s.items.some((i) => i.on);
+      for (const it of s.items) { const a = C.parseMoney(it.a); if (some ? it.on : !it.c && !(a.ok && a.cents < 0)) it.c = t.value; it.on = false; }
+      drawScan();
+      $("sc-bulk").focus({ preventScroll: true });
+      return;
+    }
+    if (t.dataset.i != null) s.items[+t.dataset.i][k] = k === "on" ? t.checked : t.value; else s[k] = t.value;
+    syncScan();
+  }
+  async function saveScan() {
+    const s = S.scan;
+    const err = $("sc-err");
+    err.hidden = true;
+    const t = scanSums();
+    if (!C.isDate(s.date)) return fail(err, "Pick the date on the receipt.", $("sc-date"));
+    if (t.bad >= 0) return fail(err, "Check the price of item " + (t.bad + 1) + ".", $("sc-list").children[t.bad].querySelector(".si-a"));
+    if (!t.ex.ok) return fail(err, "Check the tax.", $("sc-extra"));
+    if (t.loose) return fail(err, t.loose + (t.loose === 1 ? " item still needs" : " items still need") + " a category.", $("sc-list").querySelector(".todo select"));
+    if (!t.tot.ok) return fail(err, "Enter the receipt total.", $("sc-total"));
+    if (t.diff) return fail(err, "The items and tax don't add up to the total yet.");
+    if (!t.parts.length || t.sum <= 0) return fail(err, "Add at least one item with a price.");
+    const low = t.parts.find((p) => p.a <= 0);
+    if (low) return fail(err, "The discounts in " + catName(low.c) + " come to more than its items. Put them in another category, or share them.");
+    const one = t.parts.length === 1;
+    const x = t.items.filter((i) => i.a).map((i) => ({ n: i.n || "Item", a: i.a, c: i.c }));
+    fillReceipt(S.ui.rd = Object.assign(blankReceipt(s.date), { store: s.store, amt: C.plain(t.sum), cat: one ? t.parts[0].c : "", split: !one, lines: one ? blankReceipt().lines : t.parts.map((p) => ({ cat: p.c, amt: C.plain(p.a) })), items: x }));
+    endScan();
+    toTop();
+    if (await submitReceipt()) { if (C.learnItems(Data.book, x)) putDoc("book"); }
   }
   function drawLines(lines) {
     const box = $("rf-linelist");
@@ -2854,7 +3320,7 @@ const Core = (() => {
   }
   function readReceipt() {
     const lines = [...$("rf-linelist").querySelectorAll(".line")].map((row) => ({ cat: row.querySelector("select").value, amt: row.querySelector("input").value }));
-    return { id: S.ui.rd.id, m0: S.ui.rd.m0, date: $("rf-date").value, store: $("rf-store").value, amt: $("rf-amt").value, cat: $("rf-cat").value, split: $("rf-split").checked, lines, refund: $("rf-refund").checked, memo: $("rf-memo").value };
+    return { id: S.ui.rd.id, m0: S.ui.rd.m0, date: $("rf-date").value, store: $("rf-store").value, amt: $("rf-amt").value, cat: $("rf-cat").value, split: $("rf-split").checked, lines, refund: $("rf-refund").checked, memo: $("rf-memo").value, items: S.ui.rd.items };
   }
   function splitState(d) {
     const amt = C.parseMoney(d.amt);
@@ -2892,7 +3358,7 @@ const Core = (() => {
     draw($("rf-rest"), text + "|" + more, () => [el("span", null, text), more ? el("button", { type: "button", class: "linkbtn", "data-act": "line-rest" }, more) : null]);
   }
   async function submitReceipt(ev) {
-    ev.preventDefault();
+    if (ev) ev.preventDefault();
     const d = S.ui.rd = readReceipt();
     const err = $("rf-err");
     err.hidden = true;
@@ -2924,6 +3390,7 @@ const Core = (() => {
     if (d.refund) for (const l of lines) l.a = -l.a;
     const m = C.monthOf(d.date);
     const rc = { id: d.id || C.newId("r"), d: d.date, k: "e", p: d.store.trim().slice(0, 80), n: d.memo.trim().slice(0, 200), t: lines.reduce((s, l) => s + l.a, 0), l: lines };
+    if (d.items && d.items.length) rc.x = d.items;
     if (!(await storeEntry(rc, m, d, err, $("rf-save")))) return;
     if (d.id) { S.ui.rd = blankReceipt(); fillReceipt(S.ui.rd); toast("Receipt saved."); nav(S.ui.back); return; }
     S.ui.rd = blankReceipt(d.date);
@@ -2933,6 +3400,7 @@ const Core = (() => {
     const ok = $("rf-ok");
     ok.textContent = "Saved. " + (r ? (r.left >= 0 ? r.name + " has " + C.fmt(r.left) + " left in " + C.monthName(m) + "." : r.name + " is " + C.fmt(-r.left) + " over in " + C.monthName(m) + ".") : "Split between " + lines.length + " categories in " + C.monthName(m) + ".");
     ok.hidden = false;
+    return true;
   }
   async function editEntry(m, id) {
     const month = Data.months[m];
@@ -2953,7 +3421,8 @@ const Core = (() => {
     if (S.ui.view !== "receipt") S.ui.back = S.ui.view;
     const abs = (x) => C.plain(Math.abs(x));
     const split = rc.l.length > 1;
-    S.ui.rd = { id: rc.id, m0: m, date: rc.d, store: rc.p, amt: abs(rc.t), cat: split ? "" : rc.l[0].c, split, lines: split ? rc.l.map((l) => ({ cat: l.c, amt: abs(l.a) })) : blankReceipt().lines, refund: rc.t < 0, memo: rc.n };
+    if (S.scan) endScan();
+    S.ui.rd = { id: rc.id, m0: m, date: rc.d, store: rc.p, amt: abs(rc.t), cat: split ? "" : rc.l[0].c, split, lines: split ? rc.l.map((l) => ({ cat: l.c, amt: abs(l.a) })) : blankReceipt().lines, refund: rc.t < 0, memo: rc.n, items: rc.x };
     fillReceipt(S.ui.rd);
     nav("receipt");
   }
@@ -3019,6 +3488,7 @@ const Core = (() => {
     if (!v.closed && !r.gone) {
       actions.push(el("button", { type: "button", class: "btn primary", onclick: () => {
         const day = m === thisMonth() ? today() : m + "-" + C.pad(Math.min(+today().slice(8), C.daysIn(m)));
+        if (S.scan) endScan();
         S.ui.rd = Object.assign(blankReceipt(day), { cat: id });
         S.ui.back = "budget";
         fillReceipt(S.ui.rd);
@@ -3354,6 +3824,13 @@ const Core = (() => {
       const m = S.ui.m;
       if (await ask({ title: "Reopen " + C.monthLabel(m) + "?", text: "Its receipts can be changed again, and what it carried forward is taken back until you close it.", yes: "Reopen " + C.monthName(m) })) reopenMonth(m);
     },
+    "scan-cam"() { pickPhoto("scan-cam"); },
+    "scan-pick"() { pickPhoto("scan-pick"); },
+    "scan-stop"() { endScan(); toTop(); },
+    "scan-add"() { S.scan.items.push({ n: "", a: "", c: "", on: false }); drawScan(); $("sc-list").lastElementChild.querySelector(".si-n").focus(); },
+    "scan-del"(t) { S.scan.items.splice(+t.dataset.i, 1); drawScan(); },
+    "scan-total"() { S.scan.total = C.plain(scanSums().sum); $("sc-total").value = S.scan.total; syncScan(); },
+    "scan-save"() { saveScan(); },
     "line-add"() {
       const d = readReceipt();
       d.lines.push({ cat: "", amt: "" });
@@ -3518,6 +3995,9 @@ const Core = (() => {
       if (t && t.matches && t.matches(".bar:focus-visible, .slice:focus-visible")) showTip(t); else hideTip();
     }, { passive: true, capture: true });
     /* a phone's keyboard can push the whole page up and leave it there; put it back once typing is done */
+    for (const id of ["scan-cam", "scan-pick"]) $(id).addEventListener("change", (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (f) scanFile(f); });
+    $("scan").addEventListener("input", scanInput);
+    $("scan").addEventListener("change", scanInput);
     document.addEventListener("focusout", () => setTimeout(() => {
       const t = document.activeElement;
       if (window.innerWidth < 900 && window.scrollY && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) window.scrollTo(0, 0);

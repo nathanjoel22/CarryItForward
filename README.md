@@ -17,3 +17,4 @@ The site: https://nathanjoel22.github.io/CarryItForward/
 With `config.js` filled in, the site opens on a sign-in page. People sign up with an email and a password, start from an empty budget, and their budget follows them to any device. Someone who has signed in on a device goes straight to their budget there until they sign out. "Forgot password?" emails a link that opens the site and asks for a new password. That email is sent by the Supabase project, which needs a mailbox to send from (Authentication > Emails > SMTP Settings).
 
 Never put a Supabase secret key in this repository. Everything here is public.
+- `scan/` holds the free on-device text reader (Tesseract.js, Apache License 2.0) used for receipt photos. Photos are read in the browser and are never uploaded or saved.
