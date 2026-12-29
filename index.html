@@ -417,6 +417,7 @@ main{position:relative;padding-bottom:28px}
       <button type="button" class="btn small" data-act="line-add">Add another part</button>
       <p class="rest" id="rf-rest"></p>
     </div>
+    <div class="f"><label for="rf-disc">Discount or coupon, if there was one</label><input id="rf-disc" class="amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
     <label class="check" for="rf-refund"><input id="rf-refund" type="checkbox"><span>This is a refund</span></label>
     <div class="f"><label for="rf-memo">Note, if you want one</label><input id="rf-memo" type="text" maxlength="200" autocomplete="off"></div>
     <div id="rf-items"></div>
@@ -466,6 +467,7 @@ main{position:relative;padding-bottom:28px}
 <section class="view" id="v-receipts" hidden>
   <div class="mbar" id="mb-receipts"></div>
   <div class="sheet">
+    <a class="histlink" href="#history"><b>Receipt history</b><span>Every receipt from every month. Search by date, store or item.</span><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-right"/></svg></a>
     <div class="filters">
       <div class="f"><label for="fl-cat">Category</label><select id="fl-cat"></select></div>
       <div class="f"><label for="fl-q">Search</label><input id="fl-q" type="search" autocomplete="off" placeholder="Store or note"></div>
@@ -476,8 +478,44 @@ main{position:relative;padding-bottom:28px}
 </section>
 
 <style>
+.histlink{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:1px 10px;padding:11px 14px;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.histlink:hover,.histlink:focus-visible{background:var(--fill)}
+.histlink b{font-weight:600}
+.histlink span{grid-column:1;color:var(--ink-2);font-size:12.5px}
+.histlink svg{grid-column:2;grid-row:1/3;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vhrow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.vhrow .linkbtn{margin:0 0 6px}
+.rc.hrow{grid-template-columns:34px minmax(0,1fr) auto}
+.hrow .h-day{grid-row:1/span 3;display:grid;align-content:start;justify-items:center;gap:1px;padding-top:1px}
+.hrow .h-day b{font:600 17px/1.15 var(--mono)}
+.hrow .h-day small{color:var(--ink-2);font-size:11.5px;line-height:1.2}
+.rc.hrow .r-sub,.rc.hrow .r-note{grid-column:2/-1}
+.count .linkbtn{padding:2px 0;font-size:13px}
+.filters .f{grid-template-columns:minmax(0,1fr);min-width:0}
+.filters .f input,.filters .f select{min-width:0}
+@media (max-width:359.98px){#v-history .filters{grid-template-columns:minmax(0,1fr)}}
+.p-when{color:var(--ink-2)}
+.p-items{margin:0 0 10px;padding:0;list-style:none}
+.p-items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:6px 0;border-bottom:1px solid var(--pen-wash);overflow-wrap:anywhere}
+.p-items small{display:block;color:var(--ink-2);font-size:12.5px}
+</style>
+<section class="view" id="v-history" hidden>
+  <div class="vhrow"><h1 class="vh">Receipt history</h1><a class="linkbtn" href="#receipts">Receipts by month</a></div>
+  <div class="sheet">
+    <div class="filters">
+      <div class="f"><label for="hs-store">Store</label><select id="hs-store"><option value="">All stores</option></select></div>
+      <div class="f"><label for="hs-q">Search</label><input id="hs-q" type="search" autocomplete="off" placeholder="Item, store or note"></div>
+      <div class="f"><label for="hs-d1">Date</label><input id="hs-d1" type="date"></div>
+      <div class="f"><label for="hs-d2">To (optional)</label><input id="hs-d2" type="date"></div>
+    </div>
+    <p class="count" id="hs-count"></p>
+    <div id="hs-list"></div>
+  </div>
+</section>
+
+<style>
 .vh{margin:2px 0 12px;font:600 22px/1.15 var(--display);letter-spacing:-.01em}
-#v-setup,#v-help,#v-receipts,#v-income{max-width:760px;margin:0 auto}
+#v-setup,#v-help,#v-receipts,#v-history,#v-income{max-width:760px;margin:0 auto}
 .stack{display:grid;gap:18px}
 .lede{max-width:62ch;margin:0;padding:0 14px 10px;color:var(--ink-2);font-size:14px}
 .su-g{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 5px;border-bottom:1px solid var(--rule-2)}
@@ -548,7 +586,8 @@ main{position:relative;padding-bottom:28px}
       <li>Enter paychecks and other money coming in under Income, and the Budget page shows what you saved.</li>
       <li>The first page you see is Home: income against expenses for the month, whether you've saved or are running a deficit, how much of the budget is left in each group, and a pie chart of where the money went. The buttons across the top of it show one group at a time, with what's left in each of its categories, and Edit categories there lets you change a budget or remove a category. The house at the top takes you back there from anywhere.</li>
       <li>Home also has awards for money you've saved in a month, in a year and in all, and for saving several months in a row. You can turn them off in Set up. Each month counts when you close it.</li>
-      <li>On Add, you can take a photo of a receipt instead of typing it in. Its items are listed for you to put in categories, tax is shared between them, and the page remembers where each item went for next time. The photo is read on your own device and isn't kept.</li>
+      <li>On Add, you can take a photo of a receipt instead of typing it in. Its items are listed for you to put in categories, tax is shared between them, and the page remembers where each item went for next time. If there was a discount or a coupon, type it under the total and it is shared between the categories too. A receipt you type in has a discount box as well: enter what things cost before the discount, and the total is worked out for you. The photo is read on your own device and isn't kept.</li>
+      <li>Receipt history, at the top of the Receipts page, lists every receipt from every month. Search it by date, store or item, and open a receipt to see everything on it as you saved it.</li>
     </ol>
     <h2>Carrying forward</h2>
     <p>Some money isn't meant to be spent this month: the insurance bill that comes twice a year, Christmas, the car repair you know is coming. Turn on “Carry what's left forward” for those categories in Set up.</p>
@@ -1144,12 +1183,48 @@ const Core = (() => {
   const STORES = ["Walmart", "Target", "Costco", "Sam's Club", "Kroger", "Aldi", "Lidl", "Wawa", "Sheetz", "Giant", "Acme", "ShopRite", "Wegmans", "Whole Foods", "Trader Joe's", "Publix", "Safeway", "Food Lion", "Stop & Shop", "Weis", "H-E-B", "Meijer", "CVS", "Walgreens", "Rite Aid", "Home Depot", "Lowe's", "Dollar General", "Dollar Tree", "Family Dollar", "Five Below", "Best Buy", "Staples", "Marshalls", "TJ Maxx", "Ross", "Kohl's", "Old Navy", "Ikea", "Dick's Sporting Goods", "Petco", "PetSmart", "AutoZone", "McDonald's", "Chick-fil-A", "Starbucks", "Dunkin'", "Chipotle", "Panera", "Burger King", "Wendy's", "Subway", "BJ's", "Hobby Lobby", "Michaels", "Sunoco", "Exxon", "Shell"];
   const letters = (s) => s.toUpperCase().replace(/[^A-Z]/g, "");
   const title = (s) => (s.replace(/[^a-z]/g, "").length > letters(s).length * 0.6 ? s : s.toLowerCase().replace(/(^|[\s\-&/(])([a-z])/g, (x, a, b) => a + b.toUpperCase()));
+  /* A till's own numbers for an item (its SKU, a bar code, a department) are not part of its name. They are mostly digits, and a reader
+     often takes some of those digits for letters: 1O77745, 4OO12B7. Sizes and counts are part of what was bought, and stay: 18CT, 2%, 10.7 OZ. */
+  const UNITS = "PKS?|PACK|CT|CNT|COUNT|OZ|FLOZ|FL|LBS?|LT|LTR|LITERS?|ML|GR|GM|KG|GAL|QT|PT|IN|INCH|FT|YD|MM|CM|PCS?|EA|DZ|DOZ|RL|ROLLS?|SHT|SHEETS?|LD|LOADS?|MG|MCG|IU|WATT|VOLT|GB|TB|PLY|SQFT|SF";
+  const PART = "(?:[.,/]\\d{1,3})?";
+  const SIZE = new RegExp("^(?:[A-Z]{2,})?(?:\\d{1,4}" + PART + "(?:" + UNITS + "|%)|\\d{1,3}" + PART + "[LGMWVX])$|^\\d{1,3}" + PART + "(?:X\\d{1,3}" + PART + ")+(?:IN|FT|MM|CM)?$|^\\d{1,2}W\\d{2}$");
+  const UNIT_WORD = new RegExp("^(?:" + UNITS + "|[LGMWVX%])$");
+  function dropCodes(s) {
+    const words = s.split(" ");
+    const bare = words.map((w) => w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9%]+$/g, ""));
+    /* 1: a word or a size. 2: a small number. 3: a word run together with a code. 0: a code. */
+    const kind = bare.map((c, i) => {
+      const d = c.replace(/\D/g, "").length;
+      if (!d || SIZE.test(c.toUpperCase())) return 1;
+      if (!/[A-Za-z]/.test(c)) {
+        const next = i + 1 < bare.length ? bare[i + 1].toUpperCase() : "";
+        if (d <= 4 && UNIT_WORD.test(next) && (next.length > 1 || d <= 3)) return 1;
+        return d < 3 ? 2 : 0;
+      }
+      if (c.length > 3 && d > 1 && !/[^\dOoQDIlZzSsBbGgq]/.test(c)) return 0; /* a number with some digits read as letters */
+      if (d < 3) return 1; /* V8, 7UP, B12 */
+      return /[A-Za-z]{3}/.test(c) ? 3 : 0;
+    });
+    const out = [];
+    words.forEach((w, i) => {
+      const k = kind[i];
+      if (!k || (k === 2 && (kind[i - 1] === 0 || kind[i + 1] === 0))) return;
+      if (kind[i - 1] === 0 && i === words.length - 1 && /^[A-Z]{1,2}$/.test(bare[i])) return; /* the tax letter after a code */
+      out.push(k === 3 ? bare[i].split(/[^A-Za-z]+/).filter((x) => x.length > 2).join(" ") : w);
+    });
+    return out.join(" ");
+  }
   function itemName(rest) {
     let s = rest.replace(/[\u2018\u2019`]/g, "'").replace(/[|\\_~=<>{}\[\]\u201c\u201d"]+/g, " ").replace(/\.{2,}/g, " ");
-    s = s.replace(/\$?\b\d+[.,]\d{2}\s*$/, "").replace(/\b[\dOIl]{7,}[A-Z]{0,2}\b/g, " "); /* a unit price, a bar code */
+    s = s.replace(/\$?\b\d+[.,]\d{2}\s*$/, ""); /* a unit price */
     s = s.replace(/^[^A-Za-z0-9]+/, "").replace(/^(?:[A-Z] )?\d{4,}\s+/, "").replace(/\s+/g, " ").trim();
-    s = s.replace(/[\s\-*:.,;]+$/, "").replace(/\s(?:[TFNXE]|TF|FT|NF|TX|EA)$/, "").trim();
-    s = s.replace(/^(?:\d{1,2}[%.)]?|[A-Za-z]|[^\w\s])\s+(?=\S*[A-Za-z]{2})/, ""); /* a count, or a speck at the paper's edge */
+    s = dropCodes(s).replace(/\s+/g, " ").trim();
+    s = s.replace(/[\s\-*:.,;]+$/, "").replace(/\s(?:[TFNXE]|TF|FT|FN|NF|TX|EA)$/, "").trim();
+    for (let i = 0; i < 4; i++) { /* a count, a tax letter, a speck at the paper's edge: one after another, as long as a name is left */
+      const t = s.replace(/^(?:\d{1,2}[%.)]?|[A-Za-z]|[^\w\s])\s+(?=.*[A-Za-z]{2})/, "");
+      if (t === s) break;
+      s = t;
+    }
     if (/^(?:\d+ ?)?(?:PCS?|EA|QTY|UNITS?)\b[^A-Za-z]*$/i.test(s)) return "";
     return letters(s).length >= 2 ? title(s).slice(0, 40).trim() : "";
   }
@@ -1246,6 +1321,13 @@ const Core = (() => {
     if (!learnOk(k)) return "";
     const live = (id) => (book.cats.some((c) => c.id === id && !c.gone) ? id : "");
     if (has(book.learn, k)) return live(book.learn[k]);
+    /* the same name but for a stray letter or two: a tax letter or a speck that was read as part of it one time and not the next */
+    const core = (x) => x.split(" ").filter((w) => w.length > 1).join(" ");
+    const mine = core(k);
+    if (mine.length > 2) {
+      const same = new Set(Object.keys(book.learn).filter((x) => core(x) === mine).map((x) => live(book.learn[x])).filter(Boolean));
+      if (same.size === 1) return [...same][0];
+    }
     if (k.length < 6) return "";
     const hits = new Set(Object.keys(book.learn).filter((x) => near(x, k)).map((x) => live(book.learn[x])).filter(Boolean));
     return hits.size === 1 ? [...hits][0] : "";
@@ -1321,7 +1403,7 @@ const Core = (() => {
   const thisMonth = () => today().slice(0, 7);
   const inRuntime = !!(window.claude && typeof window.claude.use === "function");
   if (inRuntime) document.body.classList.remove("pre");
-  const VIEWS = ["home", "budget", "receipt", "income", "receipts", "setup", "help"];
+  const VIEWS = ["home", "budget", "receipt", "income", "receipts", "history", "setup", "help"];
   /* Opened from a link in an email (a password reset or a confirmation)? Take what the link carries out of the address
      straight away, before anything else looks at the address or it lingers in the browser's history. */
   function takeLink() {
@@ -1613,6 +1695,7 @@ const Core = (() => {
     Data.sums = null;
     Data.sumsAt = 0;
     Data.onSums = null;
+    Data.past = null;
   }
   /* What came in and went out in every month there is, read once; months that are open here are always counted as they stand now. */
   function allSums() {
@@ -1845,6 +1928,7 @@ const Core = (() => {
       if (old === S.ui.m || (e && (e.dirty || e.writing || e.err))) break;
       r.pop();
       if (e) { dropEntry(e); Data.entries.delete("m-" + old); }
+      if (Data.past && Data.past.months && Data.months[old]) Data.past.months[old] = Data.months[old];
       delete Data.months[old];
       delete Data.mstate[old];
     }
@@ -1877,7 +1961,7 @@ const Core = (() => {
   }
 
   /* ---------- what the page is doing ---------- */
-  const blankReceipt = (date) => ({ id: "", m0: "", date: date || today(), store: "", amt: "", cat: "", split: false, lines: [{ cat: "", amt: "" }, { cat: "", amt: "" }], refund: false, memo: "" });
+  const blankReceipt = (date) => ({ id: "", m0: "", date: date || today(), store: "", amt: "", cat: "", split: false, lines: [{ cat: "", amt: "" }, { cat: "", amt: "" }], disc: "", refund: false, memo: "" });
   const blankIncome = (date) => ({ id: "", m0: "", date: date || today(), src: "", amt: "", memo: "" });
   const S = {
     mode: "boot",      /* boot | wait (looking in the account) | stuck (can't reach it) | door (the sign-in page) | sample | mine */
@@ -1895,7 +1979,7 @@ const Core = (() => {
     stuck: "",         /* why the account couldn't be opened */
     site: "",          /* what is wrong with this site's account settings, if anything */
     /* ui is what survives a reload of the page: which view, which month, and anything half typed */
-    ui: { view: "home", m: "", sampleMonth: false, back: "receipts", fcat: "", fq: "", grp: "", edit: false, rd: null, nd: null, moveLater: false },
+    ui: { view: "home", m: "", sampleMonth: false, back: "receipts", fcat: "", fq: "", hq: "", hs: "", hd1: "", hd2: "", grp: "", edit: false, rd: null, nd: null, moveLater: false },
   };
   const Local = makeLocalStore();
 
@@ -1910,6 +1994,7 @@ const Core = (() => {
       if (VIEWS.includes(saved.back)) S.ui.back = saved.back;
       if (typeof saved.fcat === "string") S.ui.fcat = saved.fcat;
       if (typeof saved.fq === "string") S.ui.fq = saved.fq;
+      for (const k of ["hq", "hs", "hd1", "hd2"]) if (typeof saved[k] === "string") S.ui[k] = saved[k];
       if (saved.rd && typeof saved.rd === "object" && Array.isArray(saved.rd.lines)) S.ui.rd = Object.assign(blankReceipt(), saved.rd);
       if (saved.nd && typeof saved.nd === "object") S.ui.nd = Object.assign(blankIncome(), saved.nd);
     }
@@ -2721,7 +2806,7 @@ const Core = (() => {
   }
   function renderChrome(gated) {
     for (const a of document.querySelectorAll("[data-nav]")) {
-      if (a.dataset.nav === S.ui.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      if (a.dataset.nav === (S.ui.view === "history" ? "receipts" : S.ui.view)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
     const chip = $("state");
     let label = "";
@@ -3151,6 +3236,148 @@ const Core = (() => {
     draw(list, JSON.stringify([m, items.map((x) => x.r), cs]), () => (items.length ? byDay(items, m) : [el("p", { class: "empty" }, filtered ? "Nothing in " + C.monthName(m) + " matches." : "No receipts in " + C.monthName(m) + " yet."), filtered ? null : el("p", { class: "empty" }, el("a", { class: "btn small", href: "#receipt" }, "Add a receipt"))]));
   }
 
+  /* ----- receipt history: every receipt from every month, to search by store, item or date ----- */
+  /* Read when the page is opened, and again now and then while it is in use. Months that are open here are shown as they stand now. */
+  function pastMonths() {
+    const st = Data.store;
+    const p = Data.past || (Data.past = { at: 0, busy: false, failed: false, months: null });
+    if (!p.busy && Date.now() - p.at > 60000) {
+      p.busy = true;
+      p.at = Date.now();
+      Promise.resolve().then(() => st.all()).then((docs) => {
+        if (Data.store !== st || Data.past !== p) return;
+        const months = {};
+        for (const x of docs) { const m = x.id.slice(2); if (x.id !== "book" && C.isMonth(m)) months[m] = C.cleanMonth(x.data, m); }
+        p.months = months;
+        p.busy = p.failed = false;
+        emit();
+      }, () => { if (Data.past === p) { p.busy = false; p.failed = true; emit(); } });
+    }
+    return p;
+  }
+  function pastList(p) {
+    const all = Object.assign({}, p.months);
+    for (const m of Object.keys(Data.months)) if (Data.mstate[m] === "ready" && Data.months[m]) all[m] = Data.months[m];
+    const out = [];
+    for (const m of Object.keys(all)) all[m].r.forEach((r, i) => { if (r.k === "e") out.push({ r, m, i }); });
+    return out.sort(newestFirst);
+  }
+  const storeKey = (r) => r.p.trim().toLowerCase().replace(/\s+/g, " ");
+  const pastTitle = (r) => r.p || catName(r.l[0].c);
+  const longDay = (d) => C.dayLabel(d) + ", " + d.slice(0, 4);
+  let pastMax = 100;
+  let pastSig = "";
+  function pastRow(x, words) {
+    const r = x.r;
+    const names = r.l.map((l) => catName(l.c));
+    const items = r.x ? r.x.filter((it) => it.a > 0) : [];
+    let sub = r.l.length > 1 ? "Split: " + r.l.map((l, i) => names[i] + " " + C.fmt(l.a)).join(", ") : names[0];
+    if (r.t < 0) sub = "Refund, " + sub;
+    let found = "";
+    if (items.length) {
+      sub = items.length + (items.length === 1 ? " item: " : " items: ") + items.slice(0, 3).map((it) => it.n).join(", ") + (items.length > 3 ? " and " + (items.length - 3) + " more" : "");
+      const hit = words.length ? items.filter((it) => words.some((w) => it.n.toLowerCase().includes(w))) : [];
+      if (hit.length) found = hit.slice(0, 4).map((it) => it.n + " " + C.fmt(it.a)).join(", ") + (hit.length > 4 ? " and " + (hit.length - 4) + " more" : "");
+    }
+    return el("button", { type: "button", class: "rc hrow", "data-act": "past", "data-id": r.id, "data-m": x.m },
+      el("span", { class: "h-day", "aria-hidden": "true" }, el("b", null, String(+r.d.slice(8))), el("small", null, C.dayLabel(r.d).slice(0, 3))),
+      el("span", { class: "sr" }, C.dayLabel(r.d) + ": "),
+      el("span", { class: "r-store" }, pastTitle(r)),
+      el("span", { class: "r-amt num" }, C.fmt(r.t)),
+      el("span", { class: "r-sub" }, sub),
+      found ? el("span", { class: "r-note" }, "Found: " + found) : null,
+      r.n ? el("span", { class: "r-note" }, "Note: " + r.n) : null);
+  }
+  function renderHistory() {
+    const p = pastMonths();
+    const list = $("hs-list");
+    const count = $("hs-count");
+    for (const [id, k] of [["hs-q", "hq"], ["hs-d1", "hd1"], ["hs-d2", "hd2"]]) { const box = $(id); if (document.activeElement !== box && box.value !== S.ui[k]) box.value = S.ui[k]; }
+    if (!p.months) {
+      draw(count, "wait", () => null);
+      draw(list, "wait" + p.failed, () => (p.failed
+        ? [el("p", { class: "empty" }, "Couldn't fetch your receipts. Check your connection."), el("p", { class: "empty" }, el("button", { type: "button", class: "btn small", "data-act": "past-retry" }, "Try again"))]
+        : el("p", { class: "empty" }, "Fetching your receipts\u2026")));
+      return;
+    }
+    const all = pastList(p);
+    /* the stores there are, each under the spelling it had most recently */
+    const stores = new Map();
+    for (const x of all) { const k = storeKey(x.r); if (!k) continue; const st = stores.get(k); if (st) st.n++; else stores.set(k, { name: x.r.p.trim(), n: 1 }); }
+    if (S.ui.hs && !stores.has(S.ui.hs)) S.ui.hs = "";
+    const sel = $("hs-store");
+    const ssig = JSON.stringify([...stores]);
+    if (sel._sig !== ssig) {
+      sel._sig = ssig;
+      const f = document.createDocumentFragment();
+      f.append(el("option", { value: "" }, "All stores"));
+      for (const [k, st] of [...stores].sort((a, b) => a[1].name.localeCompare(b[1].name))) f.append(el("option", { value: k }, st.name + " (" + st.n + ")"));
+      sel.replaceChildren(f);
+    }
+    if (sel.value !== S.ui.hs) sel.value = S.ui.hs;
+    const words = S.ui.hq.toLowerCase().split(/\s+/).filter(Boolean);
+    let lo = C.isDate(S.ui.hd1) ? S.ui.hd1 : "";
+    let hi = C.isDate(S.ui.hd2) ? S.ui.hd2 : "";
+    if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
+    const oneDay = !!lo && (!hi || hi === lo); /* a date by itself means that day */
+    const hits = all.filter(({ r }) => {
+      if (S.ui.hs && storeKey(r) !== S.ui.hs) return false;
+      if (oneDay ? r.d !== lo : (lo && r.d < lo) || (hi && r.d > hi)) return false;
+      if (!words.length) return true;
+      const hay = (pastTitle(r) + " " + r.n + " " + (r.x ? r.x.map((it) => it.n).join(" ") : "")).toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+    const filtered = !!(S.ui.hs || words.length || lo || hi);
+    const sig = JSON.stringify([S.ui.hs, words, lo, hi]);
+    if (sig !== pastSig) { pastSig = sig; pastMax = 100; }
+    const shown = hits.slice(0, pastMax);
+    const spent = hits.reduce((n, x) => n + x.r.t, 0);
+    const when = oneDay ? " on " + longDay(lo) : lo ? " from " + longDay(lo).slice(5) + " to " + longDay(hi).slice(5) : hi ? " up to " + longDay(hi).slice(5) : "";
+    draw(count, JSON.stringify([hits.length, spent, filtered, when]), () => [
+      hits.length ? (hits.length === 1 ? "1 receipt" : hits.length + " receipts") + (filtered ? " found" : "") + when + ": " + C.fmt(spent) + " spent. " : filtered ? "Nothing found" + when + ". " : "",
+      filtered ? el("button", { type: "button", class: "linkbtn", "data-act": "past-clear" }, "Clear search") : null,
+    ]);
+    draw(list, JSON.stringify([shown.map((x) => [x.m, x.r]), hits.length, words, catsSig()]), () => {
+      if (!all.length) return [el("p", { class: "empty" }, "No receipts yet. Every receipt you save is kept here, and one from a photo keeps its list of items."), el("p", { class: "empty" }, el("a", { class: "btn small", href: "#receipt" }, "Add a receipt"))];
+      if (!hits.length) return el("p", { class: "empty" }, "No receipt matches that search.");
+      const out = [];
+      let month = "";
+      for (const x of shown) {
+        if (x.m !== month) { month = x.m; out.push(el("h3", { class: "day" }, C.monthLabel(month))); }
+        out.push(pastRow(x, words));
+      }
+      if (hits.length > shown.length) out.push(el("p", { class: "empty" }, el("button", { type: "button", class: "btn small", "data-act": "past-more" }, "Show older receipts")));
+      return out;
+    });
+  }
+  /* One receipt as it was saved: what was on it, and where the money went. */
+  function openPast(m, id) {
+    const p = Data.past;
+    const hit = p && p.months ? pastList(p).find((x) => x.m === m && x.r.id === id) : null;
+    if (!hit) return;
+    const r = hit.r;
+    const body = [el("p", { class: "p-when" }, longDay(r.d) + (C.closedRec(Data.book, m) ? ". " + C.monthName(m) + " is closed." : ""))];
+    const sums = el("dl", { class: "kv" });
+    const line = (box, label, cents, cls) => box.append(el("dt", { class: cls }, label), el("dd", { class: "num" + (cls ? " " + cls : "") }, C.fmt(cents)));
+    if (r.x) {
+      const ul = el("ul", { class: "p-items" });
+      for (const it of r.x) ul.append(el("li", null, el("span", null, it.n, el("small", null, it.c ? catName(it.c) : "Shared by all categories")), el("span", { class: "num" }, C.fmt(it.a))));
+      body.push(ul);
+      const rest = Math.abs(r.t) - r.x.reduce((n, it) => n + it.a, 0);
+      if (rest) line(sums, rest > 0 ? "Tax, tip and fees" : "Changed after it was saved", rest);
+    }
+    line(sums, r.t < 0 ? "Refund" : "Total", r.t, "sumline");
+    body.push(sums);
+    if (r.l.length > 1 || r.x) {
+      const went = el("dl", { class: "kv" });
+      for (const l of r.l) line(went, catName(l.c), l.a);
+      body.push(el("h3", null, "Where it went"), went);
+    } else body.push(el("p", null, "Category: " + catName(r.l[0].c)));
+    if (r.n) body.push(el("p", null, "Note: " + r.n));
+    if (!r.x) body.push(el("p", { class: "fine" }, "This receipt was typed in, so it has no list of items."));
+    openDialog({ title: pastTitle(r), body, actions: [el("button", { type: "button", class: "btn", "data-act": "past-edit", "data-m": m, "data-id": id }, "Edit receipt"), cancelBtn("Close")] });
+  }
+
   /* ----- Income ----- */
   function renderIncome() {
     const f = $("nf");
@@ -3268,6 +3495,7 @@ const Core = (() => {
     fillCats($("rf-cat"), d.cat, "Choose a category");
     $("rf-split").checked = !!d.split;
     $("rf-refund").checked = !!d.refund;
+    $("rf-disc").value = d.disc || "";
     $("rf-memo").value = d.memo;
     drawLines(d.lines);
     const box = $("rf-items");
@@ -3400,7 +3628,7 @@ const Core = (() => {
   function endScan() { scanJob++; stopReader(); dropPhoto(); S.scan = null; drawScan(); }
   function startSorting(r) {
     const items = r.items.map((it) => ({ n: it.n, a: C.plain(it.a), c: it.a > 0 ? C.learned(Data.book, it.n) : "", on: false }));
-    S.scan = { photo: S.scan && S.scan.photo, found: r.items.length, known: items.filter((i) => i.c).length, store: r.store, date: r.date || today(), dated: !!r.date, items, extra: C.plain(r.tax + r.tip), total: r.total == null ? "" : C.plain(r.total) };
+    S.scan = { photo: S.scan && S.scan.photo, found: r.items.length, known: items.filter((i) => i.c).length, store: r.store, date: r.date || today(), dated: !!r.date, items, extra: C.plain(r.tax + r.tip), disc: "", total: r.total == null ? "" : C.plain(r.total) };
     drawScan();
     toTop();
   }
@@ -3410,9 +3638,12 @@ const Core = (() => {
     let bad = -1;
     const items = s.items.map((it, i) => { const a = C.parseMoney(it.a); if (!a.ok && bad < 0) bad = i; return { n: it.n.trim(), a: a.ok ? a.cents : 0, c: it.c }; });
     const ex = s.extra.trim() ? C.parseMoney(s.extra) : { ok: true, cents: 0 };
+    const dc = (s.disc || "").trim() ? C.parseMoney(s.disc) : { ok: true, cents: 0 };
+    const less = dc.ok ? Math.abs(dc.cents) : 0; /* a discount comes off, whether it is typed as 5.00 or as -5.00 */
+    const add = (ex.ok ? ex.cents : 0) - less;
     const tot = s.total.trim() ? C.parseMoney(s.total) : { ok: false };
-    const sum = items.reduce((n, i) => n + i.a, 0) + (ex.ok ? ex.cents : 0);
-    return { items, bad, ex, tot, sum, diff: tot.ok ? tot.cents - sum : 0, loose: items.filter((i) => !i.c && i.a > 0).length, parts: C.shareReceipt(items, ex.ok ? ex.cents : 0) };
+    const sum = items.reduce((n, i) => n + i.a, 0) + add;
+    return { items, bad, ex, dc, less, tot, sum, diff: tot.ok ? tot.cents - sum : 0, loose: items.filter((i) => !i.c && i.a > 0).length, parts: C.shareReceipt(items, add) };
   }
   function tickScan() { const b = $("scan").querySelector(".track i"); if (b) b.style.width = Math.round(S.scan.share * 100) + "%"; }
   function drawScan() {
@@ -3459,6 +3690,7 @@ const Core = (() => {
     out.push(list, el("div", { class: "rowb" }, btn("Add an item", "scan-add", "small")));
     out.push(field("sc-extra", "Tax, tip and fees (shared by all categories)", el("input", { id: "sc-extra", class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", value: s.extra, "data-sc": "extra" })));
     out.push(field("sc-total", "Receipt total", el("input", { id: "sc-total", class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", value: s.total, "data-sc": "total" })));
+    out.push(field("sc-disc", "Discount or coupon (shared by all categories)", el("input", { id: "sc-disc", class: "amt", type: "text", inputmode: "decimal", placeholder: "0.00", autocomplete: "off", value: s.disc || "", "data-sc": "disc" })));
     out.push(el("p", { class: "rest", id: "sc-rest", role: "status" }), el("div", { class: "tear" }), el("dl", { class: "kv", id: "sc-sum" }), el("p", { class: "err", id: "sc-err", role: "alert", hidden: true }));
     out.push(el("div", { class: "acts" }, btn("Save receipt", "scan-save", "primary"), btn("Cancel", "scan-stop")));
     box.replaceChildren(...out);
@@ -3476,11 +3708,13 @@ const Core = (() => {
     $("sc-list").querySelectorAll(".si").forEach((row, i) => row.classList.toggle("todo", !s.items[i].c && t.items[i].a >= 0));
     let text;
     let more = null;
+    const what = t.less ? "The items and tax, less the discount," : "The items and tax";
     if (t.bad >= 0) text = "The price of item " + (t.bad + 1) + " isn't an amount yet.";
     else if (!t.ex.ok) text = "The tax isn't an amount yet.";
-    else if (!t.tot.ok) { text = "The items and tax come to " + C.fmt(t.sum) + "."; more = ["scan-total", "Use that as the total"]; }
-    else if (!t.diff) text = "The items and tax add up to the total.";
-    else { text = "The items and tax come to " + C.fmt(t.sum) + ", which is " + C.fmt(Math.abs(t.diff)) + (t.diff > 0 ? " less" : " more") + " than the total. Something may be " + (t.diff > 0 ? "missing or misread." : "misread or listed twice."); more = ["scan-total", "Use " + C.fmt(t.sum) + " as the total"]; }
+    else if (!t.dc.ok) text = "The discount isn't an amount yet.";
+    else if (!t.tot.ok) { text = what + " come to " + C.fmt(t.sum) + "."; more = ["scan-total", "Use that as the total"]; }
+    else if (!t.diff) text = what + " add up to the total.";
+    else { text = what + " come to " + C.fmt(t.sum) + ", which is " + C.fmt(Math.abs(t.diff)) + (t.diff > 0 ? " less" : " more") + " than the total. Something may be " + (t.diff > 0 ? "missing or misread." : t.less ? "misread or listed twice." : "misread or listed twice, or a discount isn't entered yet."); more = ["scan-total", "Use " + C.fmt(t.sum) + " as the total"]; }
     const rest = $("sc-rest");
     rest.classList.toggle("bad", !!t.diff);
     rest.replaceChildren();
@@ -3504,6 +3738,7 @@ const Core = (() => {
       $("sc-bulk").focus({ preventScroll: true });
       return;
     }
+    if (ev.type === "change" && t.classList.contains("amt")) { const v = C.parseMoney(t.value); if (v.ok) t.value = C.plain(v.cents); }
     if (t.dataset.i != null) s.items[+t.dataset.i][k] = k === "on" ? t.checked : t.value; else s[k] = t.value;
     syncScan();
   }
@@ -3515,14 +3750,17 @@ const Core = (() => {
     if (!C.isDate(s.date)) return fail(err, "Pick the date on the receipt.", $("sc-date"));
     if (t.bad >= 0) return fail(err, "Check the price of item " + (t.bad + 1) + ".", $("sc-list").children[t.bad].querySelector(".si-a"));
     if (!t.ex.ok) return fail(err, "Check the tax.", $("sc-extra"));
+    if (!t.dc.ok) return fail(err, "Check the discount.", $("sc-disc"));
     if (t.loose) return fail(err, t.loose + (t.loose === 1 ? " item still needs" : " items still need") + " a category.", $("sc-list").querySelector(".todo select"));
     if (!t.tot.ok) return fail(err, "Enter the receipt total.", $("sc-total"));
-    if (t.diff) return fail(err, "The items and tax don't add up to the total yet.");
+    if (t.diff) return fail(err, t.less ? "The items and tax, less the discount, don't add up to the total yet." : "The items and tax don't add up to the total yet.");
+    if (t.less && t.sum <= 0) return fail(err, "The discount is more than the items come to.", $("sc-disc"));
     if (!t.parts.length || t.sum <= 0) return fail(err, "Add at least one item with a price.");
     const low = t.parts.find((p) => p.a <= 0);
     if (low) return fail(err, "The discounts in " + catName(low.c) + " come to more than its items. Put them in another category, or share them.");
     const one = t.parts.length === 1;
     const x = t.items.filter((i) => i.a).map((i) => ({ n: i.n || "Item", a: i.a, c: i.c }));
+    if (t.less) x.push({ n: "Discount", a: -t.less, c: "" }); /* kept with the items, so the receipt reads later as it did on paper */
     fillReceipt(S.ui.rd = Object.assign(blankReceipt(s.date), { store: s.store, amt: C.plain(t.sum), cat: one ? t.parts[0].c : "", split: !one, lines: one ? blankReceipt().lines : t.parts.map((p) => ({ cat: p.c, amt: C.plain(p.a) })), items: x }));
     endScan();
     toTop();
@@ -3540,7 +3778,7 @@ const Core = (() => {
   }
   function readReceipt() {
     const lines = [...$("rf-linelist").querySelectorAll(".line")].map((row) => ({ cat: row.querySelector("select").value, amt: row.querySelector("input").value }));
-    return { id: S.ui.rd.id, m0: S.ui.rd.m0, date: $("rf-date").value, store: $("rf-store").value, amt: $("rf-amt").value, cat: $("rf-cat").value, split: $("rf-split").checked, lines, refund: $("rf-refund").checked, memo: $("rf-memo").value, items: S.ui.rd.items };
+    return { id: S.ui.rd.id, m0: S.ui.rd.m0, date: $("rf-date").value, store: $("rf-store").value, amt: $("rf-amt").value, cat: $("rf-cat").value, split: $("rf-split").checked, lines, disc: $("rf-disc").value, refund: $("rf-refund").checked, memo: $("rf-memo").value, items: S.ui.rd.items };
   }
   function splitState(d) {
     const amt = C.parseMoney(d.amt);
@@ -3551,7 +3789,9 @@ const Core = (() => {
       const a = C.parseMoney(ln.amt);
       if (a.ok && a.cents >= 0) sum += a.cents; else bad = true;
     }
-    return { amt, sum, bad, diff: amt.ok ? amt.cents - sum : 0 };
+    /* a discount comes off the amount, whether it is typed as 5.00 or as -5.00 */
+    const dc = (d.disc || "").trim() ? C.parseMoney(d.disc) : { ok: true, cents: 0 };
+    return { amt, sum, bad, diff: amt.ok ? amt.cents - sum : 0, dc, less: dc.ok ? Math.abs(dc.cents) : 0 };
   }
   /* Keep the slip's labels, total and "still to assign" line in step with what's typed. */
   function syncReceipt() {
@@ -3562,17 +3802,18 @@ const Core = (() => {
     $("rf-del").hidden = !d.id;
     $("rf-one").hidden = d.split;
     $("rf-lines").hidden = !d.split;
-    $("rf-amtlab").textContent = d.split ? "Receipt total" : "Amount";
     const s = splitState(d);
-    $("rf-total").textContent = s.amt.ok ? C.fmt(d.refund ? -s.amt.cents : s.amt.cents) : "0.00";
+    const net = s.amt.ok ? Math.max(0, s.amt.cents - s.less) : 0;
+    $("rf-amtlab").textContent = (d.split ? "Receipt total" : "Amount") + (s.less ? " before the discount" : "");
+    $("rf-total").textContent = s.amt.ok ? C.fmt(d.refund ? -net : net) : "0.00";
     if (!d.split) return;
     let text;
     let more = null;
     if (!s.amt.ok) text = "Enter the receipt total above, then divide it up here.";
     else if (s.bad) text = "One of the parts isn't an amount yet.";
-    else if (s.diff === 0) text = "The parts add up to the total.";
+    else if (s.diff === 0) text = s.less ? "The parts add up to the total before the discount. Each one gets its share of the discount." : "The parts add up to the total.";
     else {
-      text = s.diff > 0 ? C.fmt(s.diff) + " still to assign." : "The parts come to " + C.fmt(-s.diff) + " more than the total.";
+      text = s.diff > 0 ? C.fmt(s.diff) + " still to assign." : "The parts come to " + C.fmt(-s.diff) + " more than the total" + (s.less ? " before the discount." : ".");
       more = s.diff > 0 ? "Put it on the last part" : "Take it off the last part";
     }
     draw($("rf-rest"), text + "|" + more, () => [el("span", null, text), more ? el("button", { type: "button", class: "linkbtn", "data-act": "line-rest" }, more) : null]);
@@ -3587,6 +3828,9 @@ const Core = (() => {
     const amt = C.parseMoney(d.amt);
     if (!amt.ok) return fail(err, amt.error, $("rf-amt"));
     if (amt.cents <= 0) return fail(err, "Enter an amount above zero. For money back, tick \u201cThis is a refund\u201d.", $("rf-amt"));
+    const dc = splitState(d);
+    if (!dc.dc.ok) return fail(err, "Check the discount.", $("rf-disc"));
+    if (dc.less >= amt.cents) return fail(err, "The discount has to be less than the amount.", $("rf-disc"));
     let lines = [];
     if (d.split) {
       let sum = 0;
@@ -3602,15 +3846,16 @@ const Core = (() => {
         sum += a.cents;
       }
       if (!lines.length) return fail(err, "Divide the total between at least two categories, or untick the split box.");
-      if (sum !== amt.cents) return fail(err, sum < amt.cents ? C.fmt(amt.cents - sum) + " of the total isn't assigned to a category yet." : "The parts come to " + C.fmt(sum - amt.cents) + " more than the total.");
+      if (sum !== amt.cents) return fail(err, sum < amt.cents ? C.fmt(amt.cents - sum) + " of the total isn't assigned to a category yet." : "The parts come to " + C.fmt(sum - amt.cents) + " more than the total" + (dc.less ? " before the discount." : "."));
     } else {
       if (!d.cat) return fail(err, "Choose a category.", $("rf-cat"));
       lines = [{ c: d.cat, a: amt.cents }];
     }
+    if (dc.less) lines = C.shareReceipt(lines, -dc.less).filter((l) => l.a > 0); /* each category gives up its fair share of the discount */
     if (d.refund) for (const l of lines) l.a = -l.a;
     const m = C.monthOf(d.date);
     const rc = { id: d.id || C.newId("r"), d: d.date, k: "e", p: d.store.trim().slice(0, 80), n: d.memo.trim().slice(0, 200), t: lines.reduce((s, l) => s + l.a, 0), l: lines };
-    if (d.items && d.items.length) rc.x = d.items;
+    if (d.items && d.items.length) rc.x = dc.less ? d.items.concat([{ n: "Discount", a: -dc.less, c: "" }]) : d.items;
     if (!(await storeEntry(rc, m, d, err, $("rf-save")))) return;
     if (d.id) { S.ui.rd = blankReceipt(); fillReceipt(S.ui.rd); toast("Receipt saved."); nav(S.ui.back); return; }
     S.ui.rd = blankReceipt(d.date);
@@ -3619,6 +3864,7 @@ const Core = (() => {
     const r = lines.length === 1 ? v.rows.find((x) => x.id === lines[0].c) : null;
     const ok = $("rf-ok");
     ok.textContent = "Saved. " + (r ? (r.left >= 0 ? r.name + " has " + C.fmt(r.left) + " left in " + C.monthName(m) + "." : r.name + " is " + C.fmt(-r.left) + " over in " + C.monthName(m) + ".") : "Split between " + lines.length + " categories in " + C.monthName(m) + ".");
+    if (rc.x) ok.append(" Its items are kept in your ", el("a", { href: "#history" }, "receipt history"), ".");
     ok.hidden = false;
     return true;
   }
@@ -4043,6 +4289,16 @@ const Core = (() => {
       if (t.classList.contains("slice")) showTip(t); /* a row already says its figures */
     },
     entry(t) { editEntry(t.dataset.m, t.dataset.id); },
+    past(t) { openPast(t.dataset.m, t.dataset.id); },
+    async "past-edit"(t) {
+      const m = t.dataset.m;
+      shut();
+      try { await ensureMonth(m); } catch (e) { toast("Couldn't open " + C.monthLabel(m) + ". Check your connection."); return; }
+      editEntry(m, t.dataset.id);
+    },
+    "past-more"() { pastMax += 100; emit(); },
+    "past-clear"() { S.ui.hq = S.ui.hs = S.ui.hd1 = S.ui.hd2 = ""; for (const id of ["hs-q", "hs-d1", "hs-d2"]) $(id).value = ""; emit(); },
+    "past-retry"() { if (Data.past) Data.past.at = 0; emit(); },
     close: askClose,
     async reopen() {
       const m = S.ui.m;
@@ -4143,7 +4399,7 @@ const Core = (() => {
       emit();
     },
   };
-  const RENDER = { home: renderHome, budget: renderBudget, receipt: renderReceiptForm, income: renderIncome, receipts: renderReceipts, setup: renderSetup, help() { $("help-acct").hidden = !S.acct; } };
+  const RENDER = { home: renderHome, budget: renderBudget, receipt: renderReceiptForm, income: renderIncome, receipts: renderReceipts, history: renderHistory, setup: renderSetup, help() { $("help-acct").hidden = !S.acct; } };
 
   function bind() {
     document.addEventListener("click", (ev) => {
@@ -4184,6 +4440,8 @@ const Core = (() => {
     nf.addEventListener("submit", submitIncome);
     $("fl-cat").addEventListener("change", (ev) => { S.ui.fcat = ev.target.value; emit(); });
     $("fl-q").addEventListener("input", (ev) => { S.ui.fq = ev.target.value; emit(); });
+    $("hs-store").addEventListener("change", (ev) => { S.ui.hs = ev.target.value; emit(); });
+    for (const [id, k] of [["hs-q", "hq"], ["hs-d1", "hd1"], ["hs-d2", "hd2"]]) for (const on of ["input", "change"]) $(id).addEventListener(on, (ev) => { S.ui[k] = ev.target.value; emit(); });
     const su = $("su-list");
     su.addEventListener("change", (ev) => {
       const t = ev.target;
