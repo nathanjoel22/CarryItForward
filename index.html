@@ -547,7 +547,7 @@ main{position:relative;padding-bottom:28px}
       <li>The Budget page shows what's left in every category. The line under a category inks in as its budget is used, and turns red when you've gone over.</li>
       <li>Enter paychecks and other money coming in under Income, and the Budget page shows what you saved.</li>
       <li>The first page you see is Home: income against expenses for the month, whether you've saved or are running a deficit, how much of the budget is left in each group, and a pie chart of where the money went. The buttons across the top of it show one group at a time, with what's left in each of its categories, and Edit categories there lets you change a budget or remove a category. The house at the top takes you back there from anywhere.</li>
-      <li>Home also has awards for money you've saved in a month, in a year and in all, and for saving several months in a row. You can turn them off in Set up. Each month counts once it's over and has both income and expenses entered.</li>
+      <li>Home also has awards for money you've saved in a month, in a year and in all, and for saving several months in a row. You can turn them off in Set up. Each month counts when you close it.</li>
       <li>On Add, you can take a photo of a receipt instead of typing it in. Its items are listed for you to put in categories, tax is shared between them, and the page remembers where each item went for next time. The photo is read on your own device and isn't kept.</li>
     </ol>
     <h2>Carrying forward</h2>
@@ -1076,8 +1076,8 @@ const Core = (() => {
   }
 
   /* ---------- savings badges ----------
-     Only months that are over count, and only ones with both income and spending entered: a month that has just been paid into
-     would otherwise look like a fortune saved. A deficit takes away from the total, but a badge once reached stays. */
+     A month counts once it has been closed. Awards already seen are kept in the book (won: which month earned them), so reopening
+     a month changes nothing by itself; closing it again settles them against the new numbers. */
   const BADGES = [100, 500, 1000, 2500, 5000, 10000, 25000, 50000].map((n) => ({ id: "t" + n, kind: "total", mark: n * 100 }))
     .concat([250, 500, 1000, 2000].map((n) => ({ id: "m" + n, kind: "month", mark: n * 100 })))
     .concat([1000, 2500, 5000, 10000].map((n) => ({ id: "y" + n, kind: "year", mark: n * 100 })))
@@ -1089,14 +1089,15 @@ const Core = (() => {
     for (const r of month.r) if (r.k === "i") t.i += r.t; else { t.o += r.t; t.e++; }
     return t;
   }
-  function badges(sums, now) {
+  /* closed: the book's closed months; won: awards already seen, which hold until a month is closed again */
+  function badges(sums, closed, won, now) {
     const got = {};
     const at = { total: 0, month: 0, year: 0, run: 0, grand: 0 }; /* where each kind stands */
     let count = 0;
     let last = "";
     for (const m of Object.keys(sums).sort()) {
       const t = sums[m];
-      if (m >= now || !(t.i > 0) || !t.e) continue;
+      if (!has(closed, m) || (!t.i && !t.e)) continue;
       const kept = t.i - t.o;
       const on = last && addMonths(last, 1) === m;
       count++;
@@ -1108,9 +1109,9 @@ const Core = (() => {
       last = m;
       for (const b of BADGES) if (!got[b.id] && at[b.kind] >= b.mark) got[b.id] = m;
     }
-    if (!last || addMonths(last, 1) < now) at.run = at.grand = 0; /* a finished month with nothing entered ends a streak */
     if (last.slice(0, 4) !== now.slice(0, 4)) at.year = 0;
-    return { total: at.total, year: at.year, run: at.run, count, list: BADGES.map((b) => ({ id: b.id, kind: b.kind, mark: b.mark, when: got[b.id] || "", left: got[b.id] ? 0 : b.mark - (b.kind === "month" ? 0 : at[b.kind]) })) };
+    const when = (id) => got[id] || (has(won, id) ? won[id] : "");
+    return { got, total: at.total, year: at.year, run: at.run, count, list: BADGES.map((b) => ({ id: b.id, kind: b.kind, mark: b.mark, when: when(b.id), left: when(b.id) ? 0 : b.mark - (b.kind === "month" ? 0 : at[b.kind]) })) };
   }
 
   /* ---------- receipts read from a photo ----------
@@ -1611,6 +1612,7 @@ const Core = (() => {
     Data.lostBook = false;
     Data.sums = null;
     Data.sumsAt = 0;
+    Data.onSums = null;
   }
   /* What came in and went out in every month there is, read once; months that are open here are always counted as they stand now. */
   function allSums() {
@@ -1621,6 +1623,9 @@ const Core = (() => {
         if (Data.store !== st) return;
         Data.sums = {};
         for (const x of docs) { const m = x.id.slice(2); if (x.id !== "book" && C.isMonth(m)) Data.sums[m] = C.monthSum(C.cleanMonth(x.data, m)); }
+        const f = Data.onSums;
+        Data.onSums = null;
+        if (f) f();
         emit();
       }, () => {});
     }
@@ -2851,12 +2856,30 @@ const Core = (() => {
     return [el("p", { id: id + "-t" }, "Are you a boomer and don't like being told good job? Feel free to turn off awards now."),
       el("label", { class: "switch", for: id }, el("input", { id, type: "checkbox", role: "switch", checked: !Data.book.quiet, "data-award": "1", "aria-describedby": id + "-t" }), el("i", { "aria-hidden": "true" }), el("span", null, Data.book.quiet ? "Awards are off" : "Awards are on"))];
   }
+  const awards = (sums) => C.badges(sums, Data.book.closed, Data.book.won, thisMonth());
+  /* After a month is closed again: awards its new numbers no longer earn go quietly. Anything from a later month, or while
+     another month is still open for changes, waits until that is closed too. */
+  function settleAwards(m) {
+    const store = Data.store;
+    if (store.reopened) store.reopened.delete(m);
+    const go = () => {
+      if (Data.store !== store || !Data.book || (store.reopened && store.reopened.size)) return;
+      const sums = allSums();
+      if (!sums) return;
+      const got = awards(sums).got;
+      const lost = Object.keys(Data.book.won).filter((id) => !got[id] && (Data.book.won[id] <= m || (store.settle || "") >= Data.book.won[id]));
+      for (const id of lost) delete Data.book.won[id];
+      if (lost.length) putDoc("book");
+    };
+    if (m > (store.settle || "")) store.settle = m;
+    if (Data.sums) go(); else { allSums(); Data.onSums = go; }
+  }
   function renderBadges(show) {
     const sums = show && !Data.book.quiet ? allSums() : null;
     $("bd-box").hidden = !sums;
     if (!sums) { $("bd-new").hidden = true; return; }
     const now = thisMonth();
-    const B = C.badges(sums, now);
+    const B = awards(sums);
     const have = B.list.filter((b) => b.when);
     const fresh = S.mode === "mine" ? have.filter((b) => !Data.book.won[b.id]) : [];
     const nb = $("bd-new");
@@ -2871,8 +2894,8 @@ const Core = (() => {
     const next = B.list.find((b) => b.kind === "total" && !b.when);
     draw($("bd"), JSON.stringify(B) + now, () => {
       const out = [];
-      if (!B.count) out.push(el("p", null, "Awards are for money you've saved, which is income minus expenses. A month counts once it's over, so " + C.monthName(now) + " counts from " + C.monthName(C.addMonths(now, 1)) + " 1."));
-      else out.push(el("p", null, "Saved so far: ", el("b", { class: B.total < 0 ? "neg" : null }, C.fmt(B.total, { symbol: true })), " over " + B.count + (B.count === 1 ? " finished month." : " finished months.")));
+      if (!B.count) out.push(el("p", null, "Awards are for money you've saved, which is income minus expenses. A month counts when you close it, at the bottom of the Budget page."));
+      else out.push(el("p", null, "Saved so far: ", el("b", { class: B.total < 0 ? "neg" : null }, C.fmt(B.total, { symbol: true })), " over " + B.count + (B.count === 1 ? " closed month." : " closed months.")));
       if (next) {
         const bar = el("i");
         bar.style.width = Math.max(0, Math.min(100, (B.total / next.mark) * 100)) + "%";
@@ -2885,12 +2908,12 @@ const Core = (() => {
     });
   }
   function openBadges() {
-    const B = C.badges(allSums() || {}, thisMonth());
+    const B = awards(allSums() || {});
     const months = (n) => n + (n === 1 ? " month to go" : " months to go");
     const line = (b) => (b.when ? "Earned for " + C.monthLabel(b.when) : b.kind === "month" ? "Not yet" : b.kind === "run" || b.kind === "grand" ? months(b.left) : C.fmt(b.left, { symbol: true }) + " to go");
     const grid = (kind, head) => [el("h3", { class: "bh" }, head), el("ul", { class: "medals" }, B.list.filter((b) => b.kind === kind).map((b) => el("li", null, medal(b), el("b", null, badgeName(b)), el("span", null, line(b)))))];
     openDialog({ title: "Awards", body: [
-      el("p", { class: "fine" }, "A month counts once it's over and has both income and expenses entered. A month in deficit takes away from your totals, but you keep every award you've earned."),
+      el("p", { class: "fine" }, "A month counts when you close it, at the bottom of the Budget page. A later month in deficit lowers your totals, but doesn't take awards away. If you reopen a month and change it, closing it again updates your awards."),
       grid("month", "Saved in one month"), grid("run", "Saving streaks"), grid("grand", "$1,000-a-month streaks"), grid("year", "Saved in one calendar year"), grid("total", "Saved in all")], actions: cancelBtn("Close") });
   }
   function renderHome() {
@@ -3626,8 +3649,10 @@ const Core = (() => {
     }
     if (m === thisMonth() && today() !== m + "-" + C.pad(C.daysIn(m))) body.push(el("p", { class: "help" }, C.monthName(m) + " isn't over yet. To add a receipt later, reopen the month first."));
     const ok = el("button", { type: "button", class: "btn primary", onclick: () => {
-      if (!C.closedRec(Data.book, m)) { C.applyClose(Data.book, m, C.closePlan(Data.book, Data.months[m], m), Date.now()); putDoc("book"); }
+      if (!C.closedRec(Data.book, m)) { C.applyClose(Data.book, m, C.closePlan(Data.book, Data.months[m], m), Date.now()); putDoc("book"); settleAwards(m); }
       shut();
+      const sums = Data.book.quiet || S.mode !== "mine" ? null : allSums();
+      if (sums && awards(sums).list.some((b) => b.when && !Data.book.won[b.id])) { S.ui.grp = ""; nav("home"); toTop(); }
       toast(C.monthName(m) + " is closed.");
     } }, "Close " + C.monthName(m));
     openDialog({ title: "Close " + C.monthLabel(m), body, actions: [ok, cancelBtn()] });
@@ -3635,6 +3660,7 @@ const Core = (() => {
   function reopenMonth(m) {
     if (Data.mstate[m] !== "ready" || !C.closedRec(Data.book, m)) return;
     if (C.applyReopen(Data.book, Data.months[m], m)) putDoc("m-" + m);
+    (Data.store.reopened = Data.store.reopened || new Set()).add(m);
     putDoc("book");
   }
 
@@ -4005,7 +4031,7 @@ const Core = (() => {
     },
     badges() { openBadges(); },
     "badge-ok"() {
-      for (const b of C.badges(allSums() || {}, thisMonth()).list) if (b.when) Data.book.won[b.id] = b.when;
+      for (const b of awards(allSums() || {}).list) if (b.when) Data.book.won[b.id] = b.when;
       putDoc("book");
     },
     "scan-cam"() { pickPhoto("scan-cam"); },
