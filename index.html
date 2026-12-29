@@ -553,7 +553,7 @@ main{position:relative;padding-bottom:28px}
     <h2>Carrying forward</h2>
     <p>Some money isn't meant to be spent this month: the insurance bill that comes twice a year, Christmas, the car repair you know is coming. Turn on “Carry what's left forward” for those categories in Set up.</p>
     <p>When a month is over, close it on the Budget page. In each carry-forward category, whatever is left is added to that category's balance. If you overspent, the difference comes out of the balance. So a 600.00 bill can be paid from six months of 100.00.</p>
-    <p>Closing a month locks its receipts. If you need to fix something, reopen the month, make the change, and close it again.</p>
+    <p>Closing a month locks its receipts. If you need to fix something, reopen the month, make the change, and close it again. If last month is still open on the 2nd, 3rd or 5th, the page reminds you when you open it.</p>
     <h2>Keeping it safe</h2>
     <p>Set up shows where your budget is saved. From there you can make a backup, which is a single file or block of text, and restore it later or on another device.</p>
     <div id="help-acct" hidden>
@@ -1512,7 +1512,7 @@ const Core = (() => {
         if (e && e.code === "denied" && !stopped) {
           let r = null;
           try { r = await db.auth.refreshSession(); } catch (x) {}
-          if (r && r.error && [400, 401, 403].includes(r.error.status) && !stopped && Data.saveState === "idle") { try { await db.auth.signOut({ scope: "local" }); } catch (x) {} }
+          if (r && r.error && [400, 401, 403].includes(r.error.status) && !stopped && Data.saveState === "idle") { await dropSignIn(); authChanged(null); }
         }
       }
       looking = false;
@@ -2380,12 +2380,19 @@ const Core = (() => {
     if (note) toast(note);
     emit();
   }
+  /* Forget the sign-in on this device. For about a minute after a refused renewal the library won't do it: it answers with that same refusal
+     and keeps the sign-in, so what it stored is removed here. */
+  async function dropSignIn() {
+    let res = null;
+    try { res = await sb.auth.signOut({ scope: "local" }); } catch (e) { res = { error: e }; }
+    if (res && res.error) { try { for (const k of Object.keys(localStorage)) if (k === "cf1.auth" || k.startsWith("cf1.auth-")) localStorage.removeItem(k); } catch (e) {} }
+  }
   async function signOut() {
     if (!S.acct || !S.acct.user || !sb || S.busy) return;
     if (Data.saveState === "saving") await quiet();
     if (Data.store.kind === "cloud" && Data.saveState !== "idle" && !(await ask({ title: "Sign out before your last change is saved?", text: "Your last change hasn't reached your account yet. If you sign out now, it's lost.", yes: "Sign out anyway", danger: true }))) return;
     ownAuth++;
-    try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+    await dropSignIn();
     ownAuth--;
     leaveAccount("Signed out.");
   }
@@ -2734,6 +2741,14 @@ const Core = (() => {
     chip.setAttribute("aria-label", about);
     renderBanner(gated);
   }
+  /* On the 2nd, 3rd and 5th: last month, if it has anything in it and hasn't been closed. "Not today" is remembered on this device for the day. */
+  function lateMonth() {
+    if (S.mode !== "mine" || !Data.book || Data.lostBook || ![2, 3, 5].includes(+today().slice(8)) || Local.flag("late") === today()) return "";
+    const m = C.addMonths(thisMonth(), -1);
+    if (C.closedRec(Data.book, m) || !needMonth(m)) return "";
+    const t = C.monthSum(Data.months[m]);
+    return t.e || t.i ? m : "";
+  }
   function renderBanner(gated) {
     const box = $("banner");
     let key = "";
@@ -2742,6 +2757,7 @@ const Core = (() => {
     const acct = S.acct;
     const out = !!acct && !acct.user; /* this site has accounts and nobody is signed in */
     const join = () => [btn("acct-up", "Create account", true), btn("acct-in", "Sign in")];
+    const late = !gated && lateMonth();
     if (gated) key = "";
     else if (S.site) { key = "site-" + S.site; build = () => el("p", null, SITE_NOTES[S.site]); }
     else if (S.lost) { key = "lost"; build = () => el("p", null, "This page lost its connection to your saved budget. Reload it before changing anything else."); }
@@ -2749,6 +2765,9 @@ const Core = (() => {
     else if (S.mode === "sample") {
       if (S.gate === "checking") { key = "checking"; build = () => el("p", null, el("b", null, "Sample numbers."), " Looking for a budget you've already saved\u2026"); }
       else { key = "start"; build = () => [el("p", null, el("b", null, "Sample numbers."), " Look around and try things. Nothing here is saved."), btn("start", "Start my budget", true)]; }
+    } else if (late) {
+      key = "late-" + late + !!Data.book.quiet;
+      build = () => [el("p", null, el("b", null, C.monthName(late) + " isn't closed yet."), " Close it to carry forward what's left" + (Data.book.quiet ? "." : " and count it toward your awards.")), btn("late-close", "Close " + C.monthName(late), true), btn("late-skip", "Not today")];
     } else if (S.mode === "mine" && Data.book && Data.store.kind === "local") {
       if (out) { key = "join-here"; build = () => [el("p", null, "This budget is saved in this browser only. Sign in or create an account to keep it on all your devices."), join()]; }
       else if (S.offerMove && !S.ui.moveLater) { key = "move"; build = () => [el("p", null, "This budget is saved in this browser. Move it to " + acctName() + " and it follows you to any device."), btn("move", "Move it", true), btn("move-later", "Not now")]; }
@@ -4086,6 +4105,14 @@ const Core = (() => {
     reset: askReset,
     move: moveToAccount,
     "move-later"() { S.ui.moveLater = true; emit(); },
+    "late-close"() {
+      const m = lateMonth();
+      if (!m) return;
+      S.ui.m = m;
+      nav("budget");
+      askClose();
+    },
+    "late-skip"() { Local.flag("late", today()); emit(); },
     "note-ok"() { Local.flag("note1", "1"); $("banner")._sig = null; emit(); },
     "retry-save"() { for (const [id, e] of Data.entries) if (e.err) { e.err = null; e.dirty = true; flush(id).catch(() => {}); } },
     async "extra-backup"() { const all = await exportAll(Local); openBackup(all); },
@@ -4104,7 +4131,7 @@ const Core = (() => {
       if (!S.acct || !sb) return;
       const who = S.acct.user ? S.acct.user.email : "";
       ownAuth++;
-      try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+      await dropSignIn();
       ownAuth--;
       leaveAccount("", who);
     },
